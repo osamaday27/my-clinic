@@ -29,7 +29,7 @@
 
     @if ($resultId)
         <div class="scrim" wire:click="$set('resultId', null)"></div>
-        <div class="modal" role="dialog" aria-modal="true"><div class="modal__box w-[min(520px,100%)]" data-x="w-[min(520px,100%)]">
+        <div class="modal" role="dialog" aria-modal="true"><div class="modal__box w-[min(520px,100%)]">
             <div class="card__h"><h2>{{ __('clinic.ui.record_result') }}</h2></div>
             <div class="stack p-5">
                 <div class="field"><label for="rs">{{ __('clinic.ui.result') }}</label><textarea id="rs" class="input" rows="4" maxlength="5000" wire:model="result"></textarea>

@@ -27,7 +27,7 @@
         <div class="card__h">
             <div class="seg" role="tablist">
                 @foreach ($statuses as $k => $label)
-                    <button type="button" :aria-pressed="@js($status === $k)" aria-pressed="{{ $status === $k ? 'true' : 'false' }}" wire:click="$set('status', '{{ $k }}')">{{ $label }}</button>
+                    <button type="button" aria-pressed="{{ $status === $k ? 'true' : 'false' }}" wire:click="$set('status', '{{ $k }}')">{{ $label }}</button>
                 @endforeach
             </div>
             <div class="search max-w-xs"><x-icon name="search" /><input type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('clinic.ui.search_invoice') }}" aria-label="{{ __('clinic.ui.search_invoice') }}"></div>

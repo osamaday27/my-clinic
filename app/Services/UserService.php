@@ -37,6 +37,15 @@ class UserService
                 $this->audit->log('user.created', $user, ['role' => $role->value]);
             }
 
+            // A doctor account always gets a schedulable doctor profile (fees / hours edited under Clinics & Doctors).
+            if ($role === Role::Doctor && ! \App\Models\Doctor::query()->where('user_id', $user->id)->exists()) {
+                $clinicId = \App\Models\Clinic::query()->where('branch_id', $user->branch_id)->value('id') ?? \App\Models\Clinic::query()->value('id');
+                if ($clinicId) {
+                    \App\Models\Doctor::create(['user_id' => $user->id, 'clinic_id' => $clinicId, 'specialty_ar' => '', 'specialty_en' => '', 'slot_minutes' => config('clinic.default_slot_minutes')]);
+                    app(CatalogService::class)->flush();
+                }
+            }
+
             return [$user, $temp];
         });
     }

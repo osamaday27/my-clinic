@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class PatientService
 {
-    private const FIELDS = ['name_ar', 'name_en', 'phone', 'national_id', 'birth_date', 'gender', 'allergies', 'chronic_conditions', 'insurance_company_id', 'insurance_number'];
+    private const FIELDS = ['name_ar', 'name_en', 'phone', 'national_id', 'birth_date', 'gender', 'allergies', 'chronic_conditions', 'insurance_company_id', 'insurance_number', 'blood_type'];
 
     public function __construct(private AuditService $audit) {}
 
@@ -41,6 +41,28 @@ class PatientService
         $d['insurance_company'] = ! empty($d['insurance_company_id']) ? InsuranceCompany::query()->find($d['insurance_company_id'])?->name_en : null;
 
         return $d;
+    }
+
+    public function attach(Patient $p, string $title, \Illuminate\Http\UploadedFile $file, \App\Models\User $by): \App\Models\PatientAttachment
+    {
+        return DB::transaction(function () use ($p, $title, $file, $by) {
+            $path = $file->store('patients/'.$p->id, config('clinic.lab.disk'));      // private disk, random file name
+            $att = $p->attachments()->create([
+                'title' => $title, 'path' => $path, 'mime' => $file->getMimeType(),
+                'size_kb' => (int) ceil($file->getSize() / 1024), 'uploaded_by' => $by->id,
+            ]);
+            $this->audit->log('attachment.uploaded', $att, ['patient_id' => $p->id]);
+
+            return $att;
+        });
+    }
+
+    public function detach(\App\Models\PatientAttachment $att): void
+    {
+        DB::transaction(function () use ($att) {
+            $att->delete();                       // soft delete: file kept for the medico-legal record
+            $this->audit->log('attachment.deleted', $att, ['patient_id' => $att->patient_id]);
+        });
     }
 
     public function phoneExists(string $phone, ?int $ignoreId = null): bool

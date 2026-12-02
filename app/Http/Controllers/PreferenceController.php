@@ -17,7 +17,7 @@ class PreferenceController extends Controller
 
     public function branch(Request $request)
     {
-        abort_unless($request->user()->role === Role::Manager, 403);
+        abort_unless($request->user()->isAdmin(), 403);
         $data = $request->validate(['branch_id' => ['required', 'integer', 'exists:branches,id']]);
         $request->session()->put('branch_id', (int) $data['branch_id']);
 

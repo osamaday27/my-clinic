@@ -27,6 +27,21 @@ class PatientPolicy
         return $u->hasRole(Role::Manager, Role::Reception, Role::Nurse);
     }
 
+    /** Clinical data (diagnoses, prescriptions, labs, attachments). Reception/accountants see demographics & billing only. */
+    public function viewClinical(User $u, Patient $p): bool
+    {
+        if ($u->hasRole(Role::Manager, Role::Nurse)) {
+            return true;
+        }
+
+        return $u->hasRole(Role::Doctor) && $this->view($u, $p);
+    }
+
+    public function attach(User $u, Patient $p): bool
+    {
+        return $u->hasRole(Role::Manager, Role::Doctor, Role::Nurse) && $this->viewClinical($u, $p);
+    }
+
     public function view(User $u, Patient $p): bool
     {
         if ($u->hasRole(Role::Manager, Role::Reception, Role::Nurse, Role::Accountant)) {

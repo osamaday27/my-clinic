@@ -7,6 +7,7 @@ use App\Models\InsuranceClaim;
 use App\Models\Invoice;
 use App\Models\LabRequest;
 use App\Models\Patient;
+use App\Models\User;
 use App\Policies\AppointmentPolicy;
 use App\Policies\ClaimPolicy;
 use App\Policies\InvoicePolicy;
@@ -17,8 +18,8 @@ use App\Services\Sms\WhatsAppCloudGateway;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +38,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(InsuranceClaim::class, ClaimPolicy::class);
         Gate::policy(LabRequest::class, LabRequestPolicy::class);
 
+        // Super admin is never locked out of any ability or policy (active accounts only).
+        Gate::before(fn (User $user) => $user->isSuperAdmin() && $user->is_active ? true : null);
+
+        // Permissions matrix (config/permissions.php) -> one Gate per ability.
+        foreach (config('permissions.abilities', []) as $ability => $roles) {
+            Gate::define($ability, fn (User $user) => $user->is_active && in_array($user->role->value, $roles, true));
+        }
+
         // Detect N+1 in dev/test; in production never crash - just log.
         Model::preventLazyLoading(! app()->isProduction());
         Model::handleLazyLoadingViolationUsing(fn ($model, $rel) => Log::warning('N+1', [get_class($model), $rel]));
@@ -47,8 +56,8 @@ class AppServiceProvider extends ServiceProvider
 
 /*
 SYSTEM DESIGN:
-Composition root: binds the SMS port, registers policies, enables N+1 detection and a strong password policy.
+Composition root: binds the SMS port, registers policies + the RBAC ability gates, super-admin bypass, N+1 detection and password policy.
 
 DATA STRUCTURE:
-IoC container map: interface -> implementation.
+IoC container map: interface -> implementation. Ability gates = hash map ability => allowed roles.
 */

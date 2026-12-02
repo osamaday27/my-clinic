@@ -18,7 +18,7 @@ class ClinicalService
     public function recordVitals(Appointment $a, array $data, User $by): Vital
     {
         $this->ensureOpen($a);
-        $clean = array_filter(Arr::only($data, ['bp_systolic', 'bp_diastolic', 'heart_rate', 'temperature', 'spo2', 'weight']), fn ($v) => $v !== '' && $v !== null);
+        $clean = array_filter(Arr::only($data, ['bp_systolic', 'bp_diastolic', 'heart_rate', 'temperature', 'spo2', 'weight', 'blood_sugar', 'height']), fn ($v) => $v !== '' && $v !== null);
         if (! $clean) {
             throw ValidationException::withMessages(['v' => __('clinic.errors.vitals_empty')]);
         }
@@ -38,7 +38,8 @@ class ClinicalService
         return DB::transaction(function () use ($a, $data) {
             $r = MedicalRecord::create([
                 'patient_id' => $a->patient_id, 'doctor_id' => $a->doctor_id, 'appointment_id' => $a->id,
-                'icd_code' => $data['icd_code'] ?: null, 'diagnosis' => $data['diagnosis'], 'notes' => $data['notes'] ?: null,
+                'icd_code' => ($data['icd_code'] ?? null) ?: null, 'diagnosis' => $data['diagnosis'], 'notes' => ($data['notes'] ?? null) ?: null,
+                'complaint' => ($data['complaint'] ?? null) ?: null, 'examination' => ($data['examination'] ?? null) ?: null,
             ]);
             $this->audit->log('diagnosis.recorded', $r);
 

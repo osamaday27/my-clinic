@@ -1,7 +1,11 @@
 <div class="stack-lg">
-    <div class="page-h"><div><h1>{{ __('clinic.nav.inventory') }}</h1></div>
-        <div class="row"><span class="badge badge--warn">{{ __('clinic.ui.expiring') }}: <span class="num">{{ $this->alerts['expiring'] }}</span></span>
-            <span class="badge badge--bad">{{ __('clinic.ui.low') }}: <span class="num">{{ $this->alerts['low'] }}</span></span></div></div>
+    <x-page-header :title="__('clinic.nav.inventory')" :subtitle="__('clinic.hub.inventory')" icon="package" />
+    <div class="feature-grid">
+        <x-feature-card icon="package" :title="__('clinic.feat.stock')" :desc="__('clinic.feat.stock_d')" :meta="$this->items->count()" />
+        <x-feature-card icon="clock" :title="__('clinic.ui.expiring')" :desc="__('clinic.feat.expiring_d')" :meta="$this->alerts['expiring']" />
+        <x-feature-card icon="alert" :title="__('clinic.ui.low')" :desc="__('clinic.feat.low_d')" :meta="$this->alerts['low']" />
+        <x-feature-card icon="pill" :title="__('clinic.feat.drugs')" :desc="__('clinic.feat.drugs_d')" />
+    </div>
     <section class="card"><div class="tablewrap"><table>
         <thead><tr><th>SKU</th><th>{{ __('clinic.ui.name') }}</th><th>{{ __('clinic.ui.qty') }}</th><th>{{ __('clinic.ui.expiry') }}</th><th>{{ __('clinic.ui.status') }}</th></tr></thead>
         <tbody>

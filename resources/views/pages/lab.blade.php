@@ -1,6 +1,13 @@
 <div class="stack-lg">
-    <div class="page-h"><div><h1>{{ __('clinic.nav.lab') }}</h1></div>
-        <select class="select" wire:model.live="status" aria-label="{{ __('clinic.ui.status') }}"><option value="">{{ __('clinic.ui.status') }}: {{ __('clinic.ui.all') }}</option><option value="requested">{{ __('clinic.ui.requested') }}</option><option value="resulted">{{ __('clinic.ui.resulted') }}</option></select></div>
+    <x-page-header :title="__('clinic.nav.lab')" :subtitle="__('clinic.hub.lab')" icon="flask">
+        <select class="select" wire:model.live="status" aria-label="{{ __('clinic.ui.status') }}"><option value="">{{ __('clinic.ui.status') }}: {{ __('clinic.ui.all') }}</option><option value="requested">{{ __('clinic.ui.requested') }}</option><option value="resulted">{{ __('clinic.ui.resulted') }}</option></select>
+    </x-page-header>
+    <div class="feature-grid">
+        <x-feature-card icon="clock" :title="__('clinic.ui.requested')" :desc="__('clinic.feat.lab_pending_d')" wire:click="$set('status', 'requested')" :active="$status === 'requested'" />
+        <x-feature-card icon="check-circle" :title="__('clinic.ui.resulted')" :desc="__('clinic.feat.lab_done_d')" wire:click="$set('status', 'resulted')" :active="$status === 'resulted'" />
+        <x-feature-card icon="upload" :title="__('clinic.ui.record_result')" :desc="__('clinic.feat.lab_upload_d')" />
+        <x-feature-card icon="scan" :title="__('clinic.ui.radiology')" :desc="__('clinic.feat.radiology_d')" />
+    </div>
     <section class="card"><div class="tablewrap"><table>
         <thead><tr><th>{{ __('clinic.ui.patient') }}</th><th>{{ __('clinic.ui.test_name') }}</th><th>{{ __('clinic.ui.type') }}</th><th>{{ __('clinic.ui.doctor') }}</th><th>{{ __('clinic.ui.status') }}</th><th></th></tr></thead>
         <tbody>
@@ -22,12 +29,12 @@
 
     @if ($resultId)
         <div class="scrim" wire:click="$set('resultId', null)"></div>
-        <div class="modal" role="dialog" aria-modal="true"><div class="modal__box" style="width:min(520px,100%)">
+        <div class="modal" role="dialog" aria-modal="true"><div class="modal__box w-[min(520px,100%)]" data-x="w-[min(520px,100%)]">
             <div class="card__h"><h2>{{ __('clinic.ui.record_result') }}</h2></div>
-            <div class="stack" style="padding:20px">
+            <div class="stack p-5">
                 <div class="field"><label for="rs">{{ __('clinic.ui.result') }}</label><textarea id="rs" class="input" rows="4" maxlength="5000" wire:model="result"></textarea>
                     @error('result')<div class="err" role="alert">{{ $message }}</div>@enderror</div>
-                <div class="field"><label for="fl">{{ __('clinic.ui.attachment') }}</label><input id="fl" type="file" class="input" style="width:100%;padding-top:8px" accept=".pdf,.jpg,.jpeg,.png" wire:model="file">
+                <div class="field"><label for="fl">{{ __('clinic.ui.attachment') }}</label><input id="fl" type="file" class="input"  accept=".pdf,.jpg,.jpeg,.png" wire:model="file">
                     <div class="hint">PDF / JPG / PNG · ≤ {{ intdiv(config('clinic.lab.max_kb'), 1024) }} MB</div>
                     <div wire:loading wire:target="file" class="hint">…</div>
                     @error('file')<div class="err" role="alert">{{ $message }}</div>@enderror</div>

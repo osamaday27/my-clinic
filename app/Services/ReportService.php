@@ -10,7 +10,7 @@ use App\Models\Invoice;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
-/** Read-only analytics. Every report = a few GROUP BY aggregates over indexed columns (no per-row queries). */
+/** Read-only analytics. Date ranges are inclusive (end bound = 23:59:59 so DATE and DATETIME storage both match). Every report = a few GROUP BY aggregates over indexed columns (no per-row queries). */
 class ReportService
 {
     public const TYPES = ['revenue', 'doctors', 'appointments', 'patients', 'insurance'];
@@ -37,7 +37,7 @@ class ReportService
             ->groupBy('d', 'm')->orderBy('d')->get();
 
         $expenses = Expense::query()->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
-            ->whereBetween('spent_on', [$from, $to])->selectRaw('spent_on as d, SUM(amount) as t')->groupBy('d')->pluck('t', 'd');
+            ->whereBetween('spent_on', [$from, $to.' 23:59:59'])->selectRaw('spent_on as d, SUM(amount) as t')->groupBy('d')->pluck('t', 'd');
 
         $rows = [];
         foreach ($byDay as $r) {
@@ -75,7 +75,7 @@ class ReportService
 
     public function doctors(?int $branchId, string $from, string $to): array
     {
-        $visits = Appointment::query()->forBranch($branchId)->whereBetween('appointment_date', [$from, $to])
+        $visits = Appointment::query()->forBranch($branchId)->whereBetween('appointment_date', [$from, $to.' 23:59:59'])
             ->selectRaw("doctor_id, COUNT(*) as total, SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed, SUM(CASE WHEN status IN ('cancelled','no_show') THEN 1 ELSE 0 END) as lost")
             ->groupBy('doctor_id')->get()->keyBy('doctor_id');
 
@@ -117,7 +117,7 @@ class ReportService
 
     public function appointments(?int $branchId, string $from, string $to): array
     {
-        $base = Appointment::query()->forBranch($branchId)->whereBetween('appointment_date', [$from, $to]);
+        $base = Appointment::query()->forBranch($branchId)->whereBetween('appointment_date', [$from, $to.' 23:59:59']);
         $byStatus = (clone $base)->selectRaw('status, COUNT(*) as c')->groupBy('status')->pluck('c', 'status');
         $byType = (clone $base)->selectRaw('visit_type, COUNT(*) as c')->groupBy('visit_type')->pluck('c', 'visit_type');
         $total = (int) $byStatus->sum();
@@ -145,7 +145,7 @@ class ReportService
 
     public function patients(?int $branchId, string $from, string $to): array
     {
-        $rows = Appointment::query()->forBranch($branchId)->whereBetween('appointment_date', [$from, $to])
+        $rows = Appointment::query()->forBranch($branchId)->whereBetween('appointment_date', [$from, $to.' 23:59:59'])
             ->where('status', S::Completed->value)
             ->selectRaw('appointment_date as d, COUNT(*) as visits, COUNT(DISTINCT patient_id) as patients')
             ->groupBy('d')->orderBy('d')->get()

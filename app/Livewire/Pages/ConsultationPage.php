@@ -179,7 +179,10 @@ class ConsultationPage extends Component
 
     public function issue(PrescriptionService $svc): void
     {
-        $this->validate(IssuePrescriptionRequest::rulesFor(), [], IssuePrescriptionRequest::attributesFor());
+        $rules = IssuePrescriptionRequest::rulesFor();
+        $rules['rxNotes'] = $rules['notes'];         // component property name differs from the request field
+        unset($rules['notes']);
+        $this->validate($rules, [], IssuePrescriptionRequest::attributesFor());
         $a = $this->appointment;
         $lines = array_map(fn ($i) => array_intersect_key($i, array_flip(['medicine_id', 'dose', 'frequency', 'duration_days', 'instructions'])), $this->items);
         $svc->issue($a->doctor, $a->patient, $lines, $a->id, $this->language, $this->rxNotes ?: null, $this->acknowledged);

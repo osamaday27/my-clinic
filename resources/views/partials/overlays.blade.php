@@ -12,7 +12,7 @@
     </template>
 </div>
 
-{{-- Global confirmation modal (replaces native confirm()). Triggered by confirmThen(). --}}
+{{-- Global confirmation modal (replaces browser-native dialogs). Triggered by confirmThen. --}}
 <div x-data="confirmDialog()" x-on:dd-confirm.window="show($event.detail)" @keydown.escape.window="open && cancel()" x-cloak>
     <template x-if="open">
         <div>

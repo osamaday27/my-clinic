@@ -17,7 +17,7 @@ window.navState = function () {
   };
 };
 
-// ---- Confirmation modal: replaces native confirm(). Usage: confirmThen(text, () => $wire.x(), {title, yes, no, tone}) ----
+// ---- Confirmation modal: replaces browser-native dialogs. Usage: confirmThen(text, () => $wire.x(), {title, yes, no, tone}) ----
 window.confirmThen = function (text, onYes, labels) {
   window.dispatchEvent(new CustomEvent('dd-confirm', { detail: Object.assign({ text: text, onYes: onYes }, labels || {}) }));
 };

@@ -59,7 +59,7 @@
                     <tr><td><div class="font-medium">{{ __('clinic.perm.'.str_replace('.', '_', $ability)) }}</div><div class="sub num" dir="ltr">{{ $ability }}</div></td>
                         <td class="text-center"><x-icon name="check" class="size-4 text-emerald-600 inline" label="✓" /></td>
                         @foreach ($roles as $r)@continue($r === \App\Enums\Role::SuperAdmin)
-                            <td class="text-center">@if (in_array($r->value, config('permissions.abilities.'.$ability, []), true))<x-icon name="check" class="size-4 text-emerald-600 inline" label="✓" />@else<span class="text-slate-300 dark:text-slate-600">—</span>@endif</td>
+                            <td class="text-center">@if (in_array($r->value, (config('permissions.abilities')[$ability] ?? []), true))<x-icon name="check" class="size-4 text-emerald-600 inline" label="✓" />@else<span class="text-slate-300 dark:text-slate-600">—</span>@endif</td>
                         @endforeach</tr>
                 @endforeach
             @endforeach

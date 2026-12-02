@@ -1,59 +1,48 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DocDesk — Clinics & Medical Centers Management
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 12 + Livewire 3 + Tailwind CSS v4. Bilingual (Arabic RTL / English LTR), light & dark mode.
 
-## About Laravel
+## Modules (sidebar order)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+1. **Dashboard** — today's appointments, live queue, completed visits, daily revenue, insurance dues, doctor occupancy, 7-day revenue.
+2. **Appointments & Queue** — conflict-free booking, New / Follow-up visits, one-click board: Scheduled → Checked-in → In consultation → Completed / Cancelled.
+3. **Patients & EMR** — auto file code, blood type, allergies, chronic conditions (encrypted at rest), visits timeline, vitals history, attachments.
+4. **Consultation** — split-screen doctor workspace: patient summary + vitals; note (complaint, exam, ICD-10 diagnosis), e-prescription with drug autocomplete and allergy guard, lab/radiology orders; A5/A4 print with QR verification.
+5. **Clinics, Doctors & Services** — specialties, clinics, doctor hours / slot / consultation & follow-up fees, services catalogue.
+6. **Billing, Insurance & Treasury** — service invoices with automatic insurer/patient split, payments, void with reason, insurance claims, cashier shifts, expenses, shift closing.
+7. **Reports** — revenue & treasury, doctor performance, appointment analytics, patient visits, insurance claims; print + queued CSV export.
+8. **Users, Roles & Settings** — staff accounts, permissions matrix, audit log, center preferences, branches.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Architecture
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer | Location |
+|---|---|
+| HTTP / UI state only | `app/Livewire`, `app/Http/Controllers` |
+| Validation | `app/Http/Requests` (shared with Livewire via `Request::rulesFor('prefix')`) |
+| Business workflows (transactions) | `app/Services` (Appointment, Clinical, Prescription, Billing, Fee, Claim, Treasury, Report, User, Settings, Catalog, Audit) |
+| Background work | `app/Jobs` (`SendAppointmentReminder`, `GenerateReportExport`) |
+| RBAC | `config/permissions.php` → Gates; object-level Policies in `app/Policies`; `super_admin` bypasses via `Gate::before` |
 
-## Learning Laravel
+Roles: Super admin, Clinic manager, Doctor, Reception, Nurse, Pharmacist, Accountant (+ Patient portal).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Setup
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+composer install && npm install
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed            # fresh demo data
+npm run build:css                     # Tailwind -> public/css/docdesk.css (committed, no runtime build)
+php artisan queue:work                # exports & reminders (the scheduler also drains the queue every minute)
+```
 
-## Laravel Sponsors
+Upgrading an existing installation: `php artisan migrate && php artisan db:seed --class=DocDeskUpgradeSeeder` (idempotent).
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Demo accounts (password `Clinic@12345`, override with `SEED_PASSWORD`): `admin@`, `manager@`, `reception@`, `doctor1@`, `nurse@`, `pharmacist@`, `accountant@`, `patient@clinic.test`.
 
-### Premium Partners
+## Tests
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+php artisan test
+```
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Covers auth & 2FA, RBAC/IDOR (permissions matrix rendered against every page for every role, N+1 lazy loads fail the build), appointment queue, consultation → prescription → invoice flow, billing & insurance split, voids, treasury reconciliation, reports/exports, settings, patient portal.

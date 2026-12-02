@@ -19,15 +19,51 @@ class AppointmentsBoard extends Component
     public string $doctorFilter = '';
     public string $statusFilter = '';
     public bool $pickDate = false;
+    public bool $compact = false;
 
     public ?int $rescheduleId = null;
     public string $newDate = '';
     public string $newTime = '';
 
-    public function mount(bool $pickDate = false): void
+    public function mount(bool $pickDate = false, bool $compact = false): void
     {
         $this->date = today()->toDateString();
         $this->pickDate = $pickDate;
+        $this->compact = $compact;
+    }
+
+    /** Counts per status for the filter tabs (computed from the already-loaded day list: no extra query). */
+    #[Computed]
+    public function counts(): array
+    {
+        $all = $this->dayList;
+
+        return [
+            '' => $all->count(),
+            'scheduled' => $all->whereIn('status', [S::Scheduled, S::Confirmed])->count(),
+            'checked_in' => $all->where('status', S::CheckedIn)->count(),
+            'in_progress' => $all->where('status', S::InProgress)->count(),
+            'completed' => $all->where('status', S::Completed)->count(),
+            'cancelled' => $all->whereIn('status', [S::Cancelled, S::NoShow])->count(),
+        ];
+    }
+
+    /** Whole day for this user (doctor-scoped), before the status filter. */
+    #[Computed]
+    public function dayList()
+    {
+        $filters = ['doctor_id' => $this->doctorFilter ?: null];
+        $user = auth()->user();
+        if ($user->role === Role::Doctor) {
+            $filters['doctor_id'] = $user->doctorId() ?? 0;
+        }
+
+        return app(AppointmentService::class)->board(CurrentBranch::id(), $this->date, $filters);
+    }
+
+    public function setStatus(string $status): void
+    {
+        $this->statusFilter = in_array($status, ['', 'scheduled', 'checked_in', 'in_progress', 'completed', 'cancelled'], true) ? $status : '';
     }
 
     #[On('appointment-saved')]
@@ -39,27 +75,27 @@ class AppointmentsBoard extends Component
     #[Computed]
     public function appointments()
     {
-        $filters = ['doctor_id' => $this->doctorFilter ?: null, 'status' => $this->statusFilter ?: null];
-        $user = auth()->user();
-        if ($user->role === Role::Doctor) {
-            $filters['doctor_id'] = $user->doctorId() ?? 0;      // a doctor can never widen this filter
-        }
+        $all = $this->dayList;      // a doctor can never widen the doctor filter (see dayList)
 
-        return app(AppointmentService::class)->board(CurrentBranch::id(), $this->date, $filters);
+        return match ($this->statusFilter) {
+            'scheduled' => $all->whereIn('status', [S::Scheduled, S::Confirmed])->values(),
+            'cancelled' => $all->whereIn('status', [S::Cancelled, S::NoShow])->values(),
+            '' => $all,
+            default => $all->where('status', S::tryFrom($this->statusFilter))->values(),
+        };
     }
 
     #[Computed]
     public function doctors()
     {
-        return Doctor::query()->with('user:id,name')->where('is_active', true)
-            ->whereHas('clinic', fn ($q) => $q->where('branch_id', CurrentBranch::id()))->get();
+        return app(\App\Services\CatalogService::class)->doctorsFor(CurrentBranch::id());
     }
 
     /** Patient currently in consultation, otherwise the next one in the waiting room. */
     #[Computed]
     public function active(): ?Appointment
     {
-        $all = $this->appointments;
+        $all = $this->dayList;
 
         return $all->firstWhere('status', S::InProgress)
             ?? $all->where('status', S::CheckedIn)->sortBy('token_number')->first();
@@ -70,7 +106,7 @@ class AppointmentsBoard extends Component
     {
         $activeId = $this->active?->id;
 
-        return $this->appointments->where('status', S::CheckedIn)->where('id', '!=', $activeId)->sortBy('token_number')->values();
+        return $this->dayList->where('status', S::CheckedIn)->where('id', '!=', $activeId)->sortBy('token_number')->values();
     }
 
     #[Computed]
@@ -104,6 +140,9 @@ class AppointmentsBoard extends Component
         $a = $this->find($id);
         Gate::authorize('treat', $a);
         $svc->transition($a, S::InProgress);
+        if (auth()->user()->can('consultation.access')) {
+            $this->redirectRoute('consultation', ['appointment' => $a->id]);
+        }
     }
 
     public function complete(int $id, BillingService $billing): void
@@ -120,6 +159,14 @@ class AppointmentsBoard extends Component
         Gate::authorize('manage', $a);
         $svc->transition($a, S::Cancelled, 'front-desk');
         $this->toast(__('clinic.toast.cancelled'));
+    }
+
+    public function noShow(int $id, AppointmentService $svc): void
+    {
+        $a = $this->find($id);
+        Gate::authorize('manage', $a);
+        $svc->transition($a, S::NoShow);
+        $this->toast(__('clinic.toast.no_show'));
     }
 
     public function openReschedule(int $id): void
@@ -144,9 +191,10 @@ class AppointmentsBoard extends Component
         $this->toast(__('clinic.toast.rescheduled'));
     }
 
-    private function toast(string $message): void
+    private function toast(string $message, string $type = 'success'): void
     {
-        $this->dispatch('toast', message: $message);
+        unset($this->dayList, $this->appointments, $this->counts, $this->active, $this->queue);
+        $this->dispatch('toast', message: $message, type: $type);
     }
 
     public function render()

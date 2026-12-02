@@ -16,14 +16,15 @@ enum AppointmentStatus: string
         return __('clinic.status.'.$this->value);
     }
 
-    /** Semantic badge tone used by CSS (.badge--ok / --warn / --bad / --info). */
+    /** Semantic badge tone (.badge--ok / --warn / --bad / --info / --muted). */
     public function tone(): string
     {
         return match ($this) {
-            self::Confirmed, self::Completed => 'ok',
-            self::CheckedIn, self::InProgress => 'warn',
-            self::Cancelled, self::NoShow => 'bad',
-            self::Scheduled => 'info',
+            self::Scheduled, self::Confirmed => 'muted',   // booked, not yet arrived
+            self::CheckedIn => 'ok',                        // arrived (emerald)
+            self::InProgress => 'warn',                     // with the doctor (amber)
+            self::Completed => 'info',                      // done (sky)
+            self::Cancelled, self::NoShow => 'bad',         // cancelled (rose)
         };
     }
 

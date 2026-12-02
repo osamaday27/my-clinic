@@ -187,6 +187,14 @@ return array_replace_recursive($base, [
         'self_lock' => 'You cannot disable your own account', 'self_role' => 'You cannot change your own role', 'service_missing' => 'One of the services is unavailable',
         'shift_closed' => 'This shift is already closed', 'shift_open' => 'You already have an open shift', 'void_claim' => 'The insurance claim was already submitted — handle it first',
         'void_paid' => 'Money was collected on this invoice — it cannot be voided'],
+    'login' => [
+        'badge' => 'Trusted by clinics & medical centers', 'headline' => 'Run your entire clinic from one calm, smart workspace.',
+        'subline' => 'Appointments, live queue, electronic medical records, e-prescriptions, insurance billing and treasury — beautifully connected.',
+        'live' => 'Live', 'rx_card' => 'E-prescription issued', 'rx_card_d' => 'Allergy check passed · QR verified',
+        'trust_encrypted' => 'Encrypted EMR', 'trust_2fa' => 'Two-factor login', 'trust_audit' => 'Full audit trail',
+        'forgot' => 'Forgot it? Contact your administrator', 'show' => 'Show password', 'hide' => 'Hide password', 'caps' => 'Caps Lock is on',
+        'signing_in' => 'Signing in…', 'demo' => 'Demo accounts (local environment only)', 'secure' => 'Secured connection · access is logged and audited',
+    ],
 ]);
 
 

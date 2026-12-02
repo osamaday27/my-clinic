@@ -13,7 +13,7 @@ class CurrentBranch
         if (! $user) {
             return null;
         }
-        if ($user->role !== Role::Manager) {
+        if (! $user->role->isAdmin()) {
             return $user->branch_id;
         }
 

@@ -5,9 +5,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    protected $fillable = ['invoice_id', 'received_by', 'amount', 'method', 'paid_at'];
+    protected $fillable = ['invoice_id', 'received_by', 'amount', 'method', 'paid_at', 'cash_shift_id'];
 
     protected $casts = ['amount' => 'decimal:2', 'paid_at' => 'datetime'];
+
+    public function receiver(): \Illuminate\Database\Eloquent\Relations\BelongsTo { return $this->belongsTo(User::class, 'received_by'); }
 
     public function invoice(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {

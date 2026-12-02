@@ -9,7 +9,7 @@ class Medicine extends Model
 {
     use Localized, SoftDeletes;
 
-    protected $fillable = ['name_ar', 'name_en', 'generic_name', 'form', 'strength', 'is_active'];
+    protected $fillable = ['name_ar', 'name_en', 'generic_name', 'form', 'strength', 'is_active', 'default_dose', 'default_frequency', 'default_days'];
 
     protected $casts = ['is_active' => 'boolean'];
 }

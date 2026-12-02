@@ -7,7 +7,14 @@ class AuditLog extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['user_id', 'action', 'auditable_type', 'auditable_id', 'ip', 'user_agent'];
+    protected $fillable = ['user_id', 'action', 'auditable_type', 'auditable_id', 'ip', 'user_agent', 'meta'];
+
+    protected $casts = ['meta' => 'array', 'created_at' => 'datetime'];
+
+    public function user(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class)->withTrashed();
+    }
 }
 
 /*

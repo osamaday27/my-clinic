@@ -15,6 +15,9 @@ use App\Livewire\Pages;
 use App\Livewire\Portal;
 use Illuminate\Support\Facades\Route;
 
+// Language switch is available before and after sign-in (session only).
+Route::post('/locale', [PreferenceController::class, 'locale'])->middleware('throttle:30,1')->name('locale');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'show'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -24,7 +27,6 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::post('/locale', [PreferenceController::class, 'locale'])->name('locale');
     Route::get('/portal/password', Portal\Password::class)->middleware('role:patient')->name('portal.password');
 });
 

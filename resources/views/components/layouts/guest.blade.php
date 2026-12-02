@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('clinic.app') }}</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap">
-    <link rel="stylesheet" href="{{ asset('css/clinic.css') }}">
+    @include('partials.head')
 </head>
-<body><main class="auth">{{ $slot }}</main></body>
+<body>
+<main class="auth">
+    <div class="w-full max-w-[420px]">
+        <div class="mb-6 flex items-center justify-center gap-2.5">
+            <span class="grid size-11 place-items-center rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-sm"><x-icon name="logo" class="size-6" /></span>
+            <span class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">DocDesk</span>
+        </div>
+        {{ $slot }}
+        <p class="mt-6 text-center text-xs text-slate-500">{{ __('clinic.tagline') }}</p>
+    </div>
+</main>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
 </html>
-
-{{--
-SYSTEM DESIGN:
-Minimal layout for unauthenticated pages.
-
-DATA STRUCTURE:
-
---}}

@@ -2,40 +2,26 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('clinic.ui.portal_title') }}</title>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap">
-    <link rel="stylesheet" href="{{ asset('css/clinic.css') }}">
-    <script src="{{ asset('js/clinic.js') }}"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+    @include('partials.head', ['title' => __('clinic.ui.portal_title')])
     @livewireStyles
 </head>
-<body>
+<body x-data="navState()">
 <a class="skip" href="#main">{{ __('clinic.ui.skip') }}</a>
 <header class="topbar">
-    <a class="brand" style="padding:0" href="{{ route('portal') }}"><span class="brand__mark"><span class="ms">health_and_safety</span></span><span>{{ __('clinic.ui.portal_title') }}</span></a>
+    <a class="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white" href="{{ route('portal') }}">
+        <span class="grid size-9 place-items-center rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-white"><x-icon name="logo" /></span>
+        <span>DocDesk <span class="font-medium text-slate-500">· {{ __('clinic.ui.portal_title') }}</span></span>
+    </a>
     <span class="grow"></span>
     @unless ($user->must_change_password)
-        <a class="btn btn--primary" href="{{ route('portal.book') }}"><span class="ms">add</span><span class="hide-m">{{ __('clinic.ui.book_new') }}</span></a>
+        <a class="btn btn--primary" href="{{ route('portal.book') }}"><x-icon name="plus" /><span class="hide-m">{{ __('clinic.ui.book_new') }}</span></a>
     @endunless
-    <form method="POST" action="{{ route('locale') }}">@csrf<input type="hidden" name="locale" value="{{ $rtl ? 'en' : 'ar' }}"><button class="btn btn--sm">{{ __('clinic.ui.language') }}</button></form>
-    <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn--sm"><span class="ms">logout</span><span class="hide-m">{{ __('clinic.ui.logout') }}</span></button></form>
+    <button type="button" class="iconbtn" @click="toggleTheme()" aria-label="{{ __('clinic.ui.dark_mode') }}"><span x-show="!dark"><x-icon name="moon" /></span><span x-show="dark" x-cloak><x-icon name="sun" /></span></button>
+    <form method="POST" action="{{ route('locale') }}">@csrf<input type="hidden" name="locale" value="{{ $rtl ? 'en' : 'ar' }}"><button class="btn btn--sm"><x-icon name="languages" class="size-4" />{{ $rtl ? 'EN' : 'ع' }}</button></form>
+    <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn--sm"><x-icon name="log-out" class="size-4" /><span class="hide-m">{{ __('clinic.ui.logout') }}</span></button></form>
 </header>
-<main class="canvas" id="main" style="margin-inline:auto">{{ $slot }}</main>
-<div class="toasts" x-data="toasts()" @toast.window="push($event.detail.message)" aria-live="polite">
-    <template x-for="t in list" :key="t.id"><div class="toast" x-text="t.m"></div></template>
-</div>
+<main class="canvas max-w-5xl" id="main">{{ $slot }}</main>
+@include('partials.overlays')
 @livewireScripts
 </body>
 </html>
-
-{{--
-SYSTEM DESIGN:
-Lightweight patient-facing layout (no staff navigation, no search across patients). Reuses the same design tokens, RTL support and toast component.
-
-DATA STRUCTURE:
-
---}}

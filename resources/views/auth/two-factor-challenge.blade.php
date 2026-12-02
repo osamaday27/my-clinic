@@ -17,7 +17,6 @@
             <button type="button" class="btn btn--sm" style="justify-content:center;border:0" @click="recovery = !recovery">{{ __('clinic.ui.tf_use_recovery') }}</button>
         </form>
     </div>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
 </x-layouts.guest>
 
 {{--

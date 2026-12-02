@@ -21,7 +21,7 @@ trait MakesClinic
 
     protected function makeStaff(string $role, Branch $branch): User
     {
-        return User::create(['name' => $role, 'email' => $role.'@x.test', 'password' => 'Secret@12345', 'role' => $role, 'branch_id' => $branch->id, 'is_active' => true]);
+        return User::create(['name' => $role, 'email' => $role.'.'.uniqid().'@x.test', 'password' => 'Secret@12345', 'role' => $role, 'branch_id' => $branch->id, 'is_active' => true]);
     }
 
     protected function makePatient(array $o = []): Patient

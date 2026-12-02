@@ -1,6 +1,6 @@
 <x-layouts.guest>
     <div class="card" x-data="{ recovery: false }">
-        <div class="brand" style="padding-inline:0"><span class="brand__mark"><span class="ms">shield_lock</span></span><span>{{ __('clinic.ui.tf_challenge') }}</span></div>
+        <div class="brand" style="padding-inline:0"><span class="brand__mark"><x-icon name="lock" class="size-5" /></span><span>{{ __('clinic.ui.tf_challenge') }}</span></div>
         <form method="POST" action="{{ route('two-factor.verify') }}" class="stack" style="margin-top:12px">
             @csrf
             <p class="sub" style="margin:0" x-show="!recovery">{{ __('clinic.ui.tf_challenge_hint') }}</p>

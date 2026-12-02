@@ -6,7 +6,7 @@
             <button role="tab" aria-selected="{{ $tab === 'companies' ? 'true' : 'false' }}" wire:click="$set('tab','companies')">{{ __('clinic.ui.companies') }}</button>
         </div></div>
 
-    @error('action')<div class="alert alert--bad" role="alert"><span class="ms">error</span>{{ $message }}</div>@enderror
+    @error('action')<div class="alert alert--bad" role="alert"><x-icon name="alert-circle" class="size-5" />{{ $message }}</div>@enderror
 
     @if ($tab === 'claims')
         @php $s = $this->summary; @endphp

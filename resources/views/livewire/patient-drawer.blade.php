@@ -9,22 +9,22 @@
             </div>
             <div class="row">
                 @can('managePortal', $p)
-                    <button class="btn btn--sm" wire:click="$dispatch('open-portal-account', { id: {{ $p->id }} })" aria-label="{{ __('clinic.ui.portal_account') }}" title="{{ __('clinic.ui.portal_account') }}"><span class="ms">key</span></button>
+                    <button class="btn btn--sm" wire:click="$dispatch('open-portal-account', { id: {{ $p->id }} })" aria-label="{{ __('clinic.ui.portal_account') }}" title="{{ __('clinic.ui.portal_account') }}"><x-icon name="key" class="size-5" /></button>
                 @endcan
                 @can('update', $p)
-                    <button class="btn btn--sm" wire:click="$dispatch('open-patient-form', { id: {{ $p->id }} })" aria-label="edit"><span class="ms">edit</span></button>
+                    <button class="btn btn--sm" wire:click="$dispatch('open-patient-form', { id: {{ $p->id }} })" aria-label="edit"><x-icon name="pencil" class="size-5" /></button>
                 @endcan
                 @can('create', \App\Models\Appointment::class)
-                    <button class="btn btn--sm btn--primary" wire:click="$dispatch('open-new-appointment', { patientId: {{ $p->id }} })"><span class="ms">add</span></button>
+                    <button class="btn btn--sm btn--primary" wire:click="$dispatch('open-new-appointment', { patientId: {{ $p->id }} })"><x-icon name="plus" class="size-5" /></button>
                 @endcan
-                <button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><span class="ms">close</span></button>
+                <button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><x-icon name="x" class="size-5" /></button>
             </div>
         </div>
 
         @if (filled($p->allergies) || filled($p->chronic_conditions))
             <div class="stack" style="padding:12px 20px 0">
-                @if (filled($p->allergies))<div class="alert alert--bad" role="alert"><span class="ms">warning</span><span>{{ __('clinic.ui.allergy') }}: {{ $p->allergies }}</span></div>@endif
-                @if (filled($p->chronic_conditions))<div class="alert alert--warn"><span class="ms">monitor_heart</span><span>{{ __('clinic.ui.chronic') }}: {{ $p->chronic_conditions }}</span></div>@endif
+                @if (filled($p->allergies))<div class="alert alert--bad" role="alert"><x-icon name="alert" class="size-5" /><span>{{ __('clinic.ui.allergy') }}: {{ $p->allergies }}</span></div>@endif
+                @if (filled($p->chronic_conditions))<div class="alert alert--warn"><x-icon name="heart-pulse" class="size-5" /><span>{{ __('clinic.ui.chronic') }}: {{ $p->chronic_conditions }}</span></div>@endif
             </div>
         @endif
 
@@ -58,7 +58,7 @@
             @forelse ($p->prescriptions as $rx)
                 <div class="card card__b">
                     <div class="row" style="justify-content:space-between"><span class="sub num">{{ $rx->created_at->format('Y-m-d') }} · {{ $rx->doctor->name }}</span>
-                        <a class="btn btn--sm" target="_blank" href="{{ route('prescriptions.print', $rx) }}"><span class="ms">print</span>{{ __('clinic.ui.print') }}</a></div>
+                        <a class="btn btn--sm" target="_blank" href="{{ route('prescriptions.print', $rx) }}"><x-icon name="printer" class="size-5" />{{ __('clinic.ui.print') }}</a></div>
                     <ul style="margin:6px 0 0;padding-inline-start:18px">@foreach ($rx->items as $i)<li>{{ $i->medicine->name }} — {{ $i->dose }} / {{ $i->frequency }} / <span class="num">{{ $i->duration_days }}d</span></li>@endforeach</ul>
                 </div>
             @empty<div class="sub">{{ __('clinic.ui.empty') }}</div>@endforelse
@@ -67,7 +67,7 @@
                 <div class="card card__b row" style="justify-content:space-between"><span><strong>{{ $lr->test_name }}</strong> <span class="sub">{{ __('clinic.ui.'.$lr->type) }} · <span class="num">{{ $lr->created_at->format('Y-m-d') }}</span></span>
                     @if ($lr->result)<br><span class="sub">{{ \Illuminate\Support\Str::limit($lr->result, 120) }}</span>@endif</span>
                     <span class="row"><span class="badge badge--{{ $lr->status === 'resulted' ? 'ok' : 'warn' }}">{{ __('clinic.ui.'.$lr->status) }}</span>
-                    @if ($lr->attachment_path)<a class="btn btn--sm" href="{{ route('labs.attachment', $lr) }}"><span class="ms">download</span></a>@endif</span></div>
+                    @if ($lr->attachment_path)<a class="btn btn--sm" href="{{ route('labs.attachment', $lr) }}"><x-icon name="download" class="size-5" /></a>@endif</span></div>
             @empty<div class="sub">{{ __('clinic.ui.empty') }}</div>@endforelse
         @elseif ($tab === 'appointments')
             @forelse ($p->appointments as $a)

@@ -1,5 +1,5 @@
 <div class="search" x-data @keydown.window="if ($event.key === '/' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) { $event.preventDefault(); $refs.q.focus() }" @click.outside="$wire.set('query','')">
-    <span class="ms">search</span>
+    <x-icon name="search" class="size-5" />
     <input x-ref="q" type="search" class="" wire:model.live.debounce.300ms="query" placeholder="{{ __('clinic.ui.search') }}" aria-label="{{ __('clinic.ui.search') }}" autocomplete="off">
     @if (mb_strlen(trim($query)) >= 2)
         <div class="search__pop" role="listbox">

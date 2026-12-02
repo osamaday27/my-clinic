@@ -4,7 +4,7 @@
     <div class="modal" role="dialog" aria-modal="true" @keydown.escape.window="$wire.close()">
         <div class="modal__box">
             <div class="card__h"><h2>{{ $patientId ? __('clinic.ui.edit_patient') : __('clinic.ui.new_patient') }}</h2>
-                <button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><span class="ms">close</span></button></div>
+                <button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><x-icon name="x" class="size-5" /></button></div>
             <div class="form">
                 <div class="field"><label for="pf-ar">{{ __('clinic.ui.name_ar') }} *</label><input id="pf-ar" class="input" style="width:100%" maxlength="120" wire:model="name_ar" autofocus>
                     @error('name_ar')<div class="err" role="alert">{{ $message }}</div>@enderror</div>

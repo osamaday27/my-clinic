@@ -3,7 +3,7 @@
     <div class="scrim" wire:click="close"></div>
     <div class="modal" role="dialog" aria-modal="true" aria-label="{{ __('clinic.ui.new_appointment') }}" @keydown.escape.window="$wire.close()">
         <div class="modal__box">
-            <div class="card__h"><h2>{{ __('clinic.ui.new_appointment') }}</h2><button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><span class="ms">close</span></button></div>
+            <div class="card__h"><h2>{{ __('clinic.ui.new_appointment') }}</h2><button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><x-icon name="x" class="size-5" /></button></div>
             <div class="form">
                 <div class="field full">
                     <label>{{ __('clinic.ui.patient') }}</label>
@@ -67,7 +67,7 @@
                     <div><strong>{{ $this->patient?->name ?? '—' }}</strong> → {{ $this->selectedDoctor?->name ?? '—' }}</div>
                     <div class="sub num">{{ $appointment_date }} {{ $start_time ?: '--:--' }} · {{ \App\Enums\VisitType::tryFrom($visit_type)?->label() }}</div>
                     @if ($this->patient && filled($this->patient->allergies))
-                        <div class="alert alert--bad" style="margin-top:8px"><span class="ms">warning</span>{{ __('clinic.ui.allergy') }}: {{ $this->patient->allergies }}</div>
+                        <div class="alert alert--bad" style="margin-top:8px"><x-icon name="alert" class="size-5" />{{ __('clinic.ui.allergy') }}: {{ $this->patient->allergies }}</div>
                     @endif
                 </div>
             </div>

@@ -12,7 +12,7 @@
                 <td><span class="badge badge--{{ $r->status === 'resulted' ? 'ok' : 'warn' }}">{{ __('clinic.ui.'.$r->status) }}</span></td>
                 <td><div class="rowact">
                     @can('result', $r)<button class="btn btn--sm btn--primary" wire:click="openResult({{ $r->id }})">{{ __('clinic.ui.record_result') }}</button>@endcan
-                    @if ($r->attachment_path)<a class="btn btn--sm" href="{{ route('labs.attachment', $r) }}"><span class="ms">download</span>{{ __('clinic.ui.download') }}</a>@endif
+                    @if ($r->attachment_path)<a class="btn btn--sm" href="{{ route('labs.attachment', $r) }}"><x-icon name="download" class="size-5" />{{ __('clinic.ui.download') }}</a>@endif
                 </div></td></tr>
         @empty<tr><td colspan="6" class="empty">{{ __('clinic.ui.empty') }}</td></tr>@endforelse
         </tbody></table></div>

@@ -7,7 +7,7 @@
     <div class="page-h"><div><h1>{{ __('clinic.ui.security') }}</h1><p>{{ $u->name }} · {{ $u->email }}</p></div></div>
 
     @if ($required && ! $u->hasTwoFactor())
-        <div class="alert alert--warn" role="alert"><span class="ms">shield</span>{{ __('clinic.ui.tf_required') }}</div>
+        <div class="alert alert--warn" role="alert"><x-icon name="shield" class="size-5" />{{ __('clinic.ui.tf_required') }}</div>
     @endif
 
     <section class="card">
@@ -16,7 +16,7 @@
         <div class="stack" style="padding:20px">
 
             @if ($codes)
-                <div class="alert alert--warn"><span class="ms">key</span><span>{{ __('clinic.ui.tf_recovery_hint') }}</span></div>
+                <div class="alert alert--warn"><x-icon name="key" class="size-5" /><span>{{ __('clinic.ui.tf_recovery_hint') }}</span></div>
                 <div class="preview"><h3>{{ __('clinic.ui.tf_recovery') }}</h3>
                     <div class="slots" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">@foreach ($codes as $c)<code class="num" dir="ltr" style="font-size:15px">{{ $c }}</code>@endforeach</div></div>
             @endif
@@ -40,7 +40,7 @@
                     <input id="pw" type="password" class="input" style="width:100%" autocomplete="current-password" wire:model="password">
                     @error('password')<div class="err" role="alert">{{ $message }}</div>@enderror</div>
                 <div class="row">
-                    <button class="btn" wire:click="regenerate"><span class="ms">key</span>{{ __('clinic.ui.tf_regen') }}</button>
+                    <button class="btn" wire:click="regenerate"><x-icon name="key" class="size-5" />{{ __('clinic.ui.tf_regen') }}</button>
                     <span class="sub num">{{ __('clinic.ui.tf_codes_left') }}: {{ count($u->two_factor_recovery_codes ?? []) }}</span>
                 </div>
                 <hr style="border:0;border-top:1px solid var(--line);width:100%">

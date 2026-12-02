@@ -2,9 +2,9 @@
     @php $p = $this->patient; @endphp
     <div class="page-h"><div><h1>{{ __('clinic.ui.hello') }} {{ $p->name }}</h1><p class="num">{{ $p->file_number }}</p></div></div>
 
-    @if (session('status'))<div class="alert alert--warn" style="background:var(--ok-bg);color:var(--ok);border-color:#A7F3D0" role="status"><span class="ms">check_circle</span>{{ session('status') }}</div>@endif
-    @error('action')<div class="alert alert--bad" role="alert"><span class="ms">error</span>{{ $message }}</div>@enderror
-    @if (filled($p->allergies))<div class="alert alert--bad"><span class="ms">warning</span>{{ __('clinic.ui.allergy') }}: {{ $p->allergies }}</div>@endif
+    @if (session('status'))<div class="alert alert--warn" style="background:var(--ok-bg);color:var(--ok);border-color:#A7F3D0" role="status"><x-icon name="check-circle" class="size-5" />{{ session('status') }}</div>@endif
+    @error('action')<div class="alert alert--bad" role="alert"><x-icon name="alert-circle" class="size-5" />{{ $message }}</div>@enderror
+    @if (filled($p->allergies))<div class="alert alert--bad"><x-icon name="alert" class="size-5" />{{ __('clinic.ui.allergy') }}: {{ $p->allergies }}</div>@endif
 
     <section class="card">
         <div class="card__h"><h2>{{ __('clinic.ui.upcoming') }}</h2><span class="sub">{{ __('clinic.ui.cancel_window') }}</span></div>
@@ -27,14 +27,14 @@
             @forelse ($this->prescriptions as $rx)
                 <li wire:key="rx-{{ $rx->id }}" style="justify-content:space-between"><span><strong class="num">{{ $rx->created_at->format('Y-m-d') }}</strong> <span class="sub">{{ $rx->doctor->name }}</span>
                     <br><span class="sub">{{ $rx->items->map(fn ($i) => $i->medicine->name)->join('، ') }}</span></span>
-                    <a class="btn btn--sm" target="_blank" href="{{ route('portal.rx', $rx) }}"><span class="ms">print</span>{{ __('clinic.ui.print') }}</a></li>
+                    <a class="btn btn--sm" target="_blank" href="{{ route('portal.rx', $rx) }}"><x-icon name="printer" class="size-5" />{{ __('clinic.ui.print') }}</a></li>
             @empty<li class="sub">{{ __('clinic.ui.empty') }}</li>@endforelse</ul></section>
 
         <section class="card"><div class="card__h"><h2>{{ __('clinic.ui.my_labs') }}</h2></div><ul class="qlist" style="padding:0">
             @forelse ($this->labs as $l)
                 <li wire:key="lb-{{ $l->id }}" style="justify-content:space-between"><span><strong>{{ $l->test_name }}</strong> <span class="sub num">{{ $l->created_at->format('Y-m-d') }}</span>
                     @if ($l->result)<br><span class="sub">{{ \Illuminate\Support\Str::limit($l->result, 100) }}</span>@endif</span>
-                    @if ($l->attachment_path)<a class="btn btn--sm" href="{{ route('portal.lab', $l) }}"><span class="ms">download</span>{{ __('clinic.ui.download') }}</a>@endif</li>
+                    @if ($l->attachment_path)<a class="btn btn--sm" href="{{ route('portal.lab', $l) }}"><x-icon name="download" class="size-5" />{{ __('clinic.ui.download') }}</a>@endif</li>
             @empty<li class="sub">{{ __('clinic.ui.empty') }}</li>@endforelse</ul></section>
     </div>
 

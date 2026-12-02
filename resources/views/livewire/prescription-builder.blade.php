@@ -3,17 +3,17 @@
     <div class="scrim" wire:click="close"></div>
     <div class="modal" role="dialog" aria-modal="true" @keydown.escape.window="$wire.close()">
         <div class="modal__box">
-            <div class="card__h"><h2>{{ __('clinic.ui.prescription') }} — {{ $appt->patient->name }}</h2><button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><span class="ms">close</span></button></div>
+            <div class="card__h"><h2>{{ __('clinic.ui.prescription') }} — {{ $appt->patient->name }}</h2><button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><x-icon name="x" class="size-5" /></button></div>
 
             @if ($issuedId)
                 <div class="stack" style="padding:20px">
-                    <div class="alert alert--warn" style="background:var(--ok-bg);color:var(--ok);border-color:#A7F3D0"><span class="ms">check_circle</span>{{ __('clinic.toast.rx_issued') }}</div>
-                    <a class="btn btn--primary" target="_blank" href="{{ route('prescriptions.print', $issuedId) }}"><span class="ms">print</span>{{ __('clinic.ui.print') }}</a>
+                    <div class="alert alert--warn" style="background:var(--ok-bg);color:var(--ok);border-color:#A7F3D0"><x-icon name="check-circle" class="size-5" />{{ __('clinic.toast.rx_issued') }}</div>
+                    <a class="btn btn--primary" target="_blank" href="{{ route('prescriptions.print', $issuedId) }}"><x-icon name="printer" class="size-5" />{{ __('clinic.ui.print') }}</a>
                 </div>
             @else
             <div class="stack" style="padding:20px">
                 @if ($this->conflicts->isNotEmpty())
-                    <div class="alert alert--bad" role="alert"><span class="ms">warning</span><span>{{ __('clinic.rx.alert', ['names' => $this->conflicts->pluck('name')->join(', ')]) }}</span></div>
+                    <div class="alert alert--bad" role="alert"><x-icon name="alert" class="size-5" /><span>{{ __('clinic.rx.alert', ['names' => $this->conflicts->pluck('name')->join(', ')]) }}</span></div>
                     <label class="row"><input type="checkbox" wire:model.live="acknowledged"> {{ __('clinic.ui.ack') }}</label>
                 @endif
                 @error('items')<div class="alert alert--bad" role="alert">{{ $message }}</div>@enderror
@@ -27,10 +27,10 @@
                         <div class="field" style="width:110px"><label>{{ __('clinic.rx.dose') }}</label><input class="input" style="width:100%" wire:model.live.debounce.300ms="items.{{ $i }}.dose">@error("items.$i.dose")<div class="err">{{ $message }}</div>@enderror</div>
                         <div class="field" style="width:130px"><label>{{ __('clinic.rx.frequency') }}</label><input class="input" style="width:100%" wire:model.live.debounce.300ms="items.{{ $i }}.frequency">@error("items.$i.frequency")<div class="err">{{ $message }}</div>@enderror</div>
                         <div class="field" style="width:80px"><label>{{ __('clinic.rx.days') }}</label><input type="number" min="1" class="input num" style="width:100%" wire:model.live="items.{{ $i }}.duration_days"></div>
-                        <button class="iconbtn" style="margin-top:22px" wire:click="removeItem({{ $i }})" aria-label="remove"><span class="ms">delete</span></button>
+                        <button class="iconbtn" style="margin-top:22px" wire:click="removeItem({{ $i }})" aria-label="remove"><x-icon name="trash" class="size-5" /></button>
                     </div>
                 @endforeach
-                <div><button class="btn btn--sm" wire:click="addItem"><span class="ms">add</span>{{ __('clinic.ui.add_line') }}</button></div>
+                <div><button class="btn btn--sm" wire:click="addItem"><x-icon name="plus" class="size-5" />{{ __('clinic.ui.add_line') }}</button></div>
 
                 <div class="field"><label>{{ __('clinic.ui.notes') }}</label><textarea class="input" rows="2" maxlength="1000" wire:model.live.debounce.400ms="notes"></textarea></div>
                 <div class="field"><label>Language / اللغة</label><select class="select" wire:model.live="language"><option value="ar">العربية</option><option value="en">English</option></select></div>

@@ -3,7 +3,7 @@
         <div class="row">
             <input class="input" style="width:280px" type="search" wire:model.live.debounce.300ms="search" placeholder="{{ __('clinic.ui.search') }}" aria-label="{{ __('clinic.ui.search') }}">
             @can('create', \App\Models\Patient::class)
-                <button class="btn btn--primary" type="button" @click="Livewire.dispatch('open-patient-form')"><span class="ms">person_add</span>{{ __('clinic.ui.new_patient') }}</button>
+                <button class="btn btn--primary" type="button" @click="Livewire.dispatch('open-patient-form')"><x-icon name="user-plus" class="size-5" />{{ __('clinic.ui.new_patient') }}</button>
             @endcan
         </div></div>
     <section class="card">

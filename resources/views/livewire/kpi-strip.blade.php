@@ -12,7 +12,7 @@
 @endphp
 <section class="kpis" wire:poll.30s aria-label="KPIs">
     <article class="card kpi">
-        <div class="kpi__l"><span class="ms">event_available</span>{{ __('clinic.kpi.appointments') }}</div>
+        <div class="kpi__l"><x-icon name="calendar-check" class="size-5" />{{ __('clinic.kpi.appointments') }}</div>
         <div class="kpi__v">{{ $k['appointments']['total'] }}</div>
         <div class="kpi__f">
             <span class="num">{{ $k['appointments']['checked_in'] + $k['appointments']['in_progress'] + $k['appointments']['completed'] }} {{ __('clinic.kpi.checked') }} · {{ $k['appointments']['pending'] }} {{ __('clinic.kpi.pending') }}</span>
@@ -20,19 +20,19 @@
         </div>
     </article>
     <article class="card kpi">
-        <div class="kpi__l"><span class="ms">airline_seat_recline_normal</span>{{ __('clinic.kpi.waiting') }}</div>
+        <div class="kpi__l"><x-icon name="armchair" class="size-5" />{{ __('clinic.kpi.waiting') }}</div>
         <div class="kpi__v">{{ $k['waiting']['count'] }}</div>
         <div class="kpi__f"><span class="badge badge--warn">{{ __('clinic.ui.wait_trend') }}</span>
             <span class="trend trend--{{ $c2 }}"><span class="ms">{{ $i2 }}</span>{{ abs($k['waiting']['trend']) }}%</span></div>
     </article>
     <article class="card kpi">
-        <div class="kpi__l"><span class="ms">payments</span>{{ __('clinic.kpi.revenue') }}</div>
+        <div class="kpi__l"><x-icon name="banknote" class="size-5" />{{ __('clinic.kpi.revenue') }}</div>
         <div class="kpi__v">{{ number_format($k['revenue']['amount']) }} <small class="sub">{{ __('clinic.kpi.currency') }}</small></div>
         <div class="kpi__f"><span>{{ __('clinic.ui.vs_yesterday') }}</span>
             <span class="trend trend--{{ $c3 }}"><span class="ms">{{ $i3 }}</span>{{ abs($k['revenue']['trend']) }}%</span></div>
     </article>
     <article class="card kpi">
-        <div class="kpi__l"><span class="ms">event_busy</span>{{ __('clinic.kpi.no_show') }}</div>
+        <div class="kpi__l"><x-icon name="calendar-x" class="size-5" />{{ __('clinic.kpi.no_show') }}</div>
         <div class="kpi__v">{{ $k['no_show']['rate'] }}%</div>
         <div class="kpi__f"><span>{{ __('clinic.ui.vs_yesterday') }}</span>
             <span class="trend trend--{{ $c4 }}"><span class="ms">{{ $i4 }}</span>{{ abs($k['no_show']['trend']) }}</span></div>

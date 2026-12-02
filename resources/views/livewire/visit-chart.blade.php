@@ -5,11 +5,11 @@
         <div class="modal__box">
             <div class="card__h">
                 <h2>{{ __('clinic.ui.chart') }} — {{ $a->patient->name }} <span class="sub num">#{{ $a->token_number }}</span></h2>
-                <button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><span class="ms">close</span></button>
+                <button class="iconbtn" wire:click="close" aria-label="{{ __('clinic.ui.close') }}"><x-icon name="x" class="size-5" /></button>
             </div>
 
             @if (filled($a->patient->allergies))
-                <div class="alert alert--bad" role="alert" style="margin:12px 20px 0"><span class="ms">warning</span><span>{{ __('clinic.ui.allergy') }}: {{ $a->patient->allergies }}</span></div>
+                <div class="alert alert--bad" role="alert" style="margin:12px 20px 0"><x-icon name="alert" class="size-5" /><span>{{ __('clinic.ui.allergy') }}: {{ $a->patient->allergies }}</span></div>
             @endif
             @error('action')<div class="alert alert--bad" role="alert" style="margin:12px 20px 0">{{ $message }}</div>@enderror
 

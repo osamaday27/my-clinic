@@ -1,6 +1,6 @@
 <div class="stack-lg" style="max-width:760px">
     <div class="page-h"><div><h1>{{ __('clinic.ui.book_new') }}</h1><p>{{ __('clinic.ui.portal_book_hint') }}</p></div></div>
-    @error('action')<div class="alert alert--bad" role="alert"><span class="ms">error</span>{{ $message }}</div>@enderror
+    @error('action')<div class="alert alert--bad" role="alert"><x-icon name="alert-circle" class="size-5" />{{ $message }}</div>@enderror
     <section class="card"><div class="form">
         <div class="field full"><label for="bd">{{ __('clinic.ui.doctor') }}</label>
             <select id="bd" class="select" style="width:100%" wire:model.live="doctor_id"><option value="">—</option>

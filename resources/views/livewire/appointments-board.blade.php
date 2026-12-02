@@ -20,7 +20,7 @@
             </div>
         </div>
 
-        @error('action')<div class="alert alert--bad" role="alert" style="margin:12px 20px"><span class="ms">error</span>{{ $message }}</div>@enderror
+        @error('action')<div class="alert alert--bad" role="alert" style="margin:12px 20px"><x-icon name="alert-circle" class="size-5" />{{ $message }}</div>@enderror
 
         <div class="tablewrap">
         <table>
@@ -34,7 +34,7 @@
                     <td><span class="tok num">{{ $a->token_number }}</span></td>
                     <td>
                         <button class="pname" type="button" wire:click="$dispatch('open-patient', { id: {{ $a->patient_id }} })">{{ $a->patient->name }}</button>
-                        @if ($a->patient->hasAlerts())<span class="ms" style="color:var(--bad);font-size:16px" title="{{ __('clinic.ui.allergy') }}">warning</span>@endif
+                        @if ($a->patient->hasAlerts())<x-icon name="alert" class="size-4 text-rose-600 dark:text-rose-400" label="{{ __('clinic.ui.allergy') }}" />@endif
                         <div class="sub num">{{ $a->patient->file_number }}</div>
                     </td>
                     <td>{{ $a->doctor->name }}<div class="sub">{{ $a->clinic->name }}</div></td>
@@ -60,7 +60,7 @@
                             @endcan
                             @can('chart', $a)
                                 @if (in_array($a->status, [S::CheckedIn, S::InProgress], true))
-                                    <button class="btn btn--sm" type="button" @click="Livewire.dispatch('open-visit-chart', { appointmentId: {{ $a->id }} })"><span class="ms">clinical_notes</span>{{ __('clinic.ui.chart') }}</button>
+                                    <button class="btn btn--sm" type="button" @click="Livewire.dispatch('open-visit-chart', { appointmentId: {{ $a->id }} })"><x-icon name="clipboard" class="size-5" />{{ __('clinic.ui.chart') }}</button>
                                 @endif
                             @endcan
                         </div>
@@ -85,10 +85,10 @@
                     </div>
                     <div class="stack" style="margin-top:12px">
                         @if (filled($a->patient->allergies))
-                            <div class="alert alert--bad" role="alert"><span class="ms">warning</span><span>{{ __('clinic.ui.allergy') }}: {{ $a->patient->allergies }}</span></div>
+                            <div class="alert alert--bad" role="alert"><x-icon name="alert" class="size-5" /><span>{{ __('clinic.ui.allergy') }}: {{ $a->patient->allergies }}</span></div>
                         @endif
                         @if (filled($a->patient->chronic_conditions))
-                            <div class="alert alert--warn"><span class="ms">monitor_heart</span><span>{{ __('clinic.ui.chronic') }}: {{ $a->patient->chronic_conditions }}</span></div>
+                            <div class="alert alert--warn"><x-icon name="heart-pulse" class="size-5" /><span>{{ __('clinic.ui.chronic') }}: {{ $a->patient->chronic_conditions }}</span></div>
                         @endif
                     </div>
                     <dl class="kv">
@@ -100,13 +100,13 @@
                     </dl>
                     <div class="rowact">
                         @can('chart', $a)
-                            <button class="btn" type="button" @click="Livewire.dispatch('open-visit-chart', { appointmentId: {{ $a->id }} })"><span class="ms">clinical_notes</span>{{ __('clinic.ui.chart') }}</button>
+                            <button class="btn" type="button" @click="Livewire.dispatch('open-visit-chart', { appointmentId: {{ $a->id }} })"><x-icon name="clipboard" class="size-5" />{{ __('clinic.ui.chart') }}</button>
                         @endcan
                         @can('treat', $a)
                             @if ($a->status === S::CheckedIn)
                                 <button class="btn btn--primary" wire:click="start({{ $a->id }})">{{ __('clinic.ui.start_visit') }}</button>
                             @elseif ($a->status === S::InProgress)
-                                <button class="btn" type="button" @click="Livewire.dispatch('open-prescription', { appointmentId: {{ $a->id }} })"><span class="ms">prescriptions</span>{{ __('clinic.ui.prescription') }}</button>
+                                <button class="btn" type="button" @click="Livewire.dispatch('open-prescription', { appointmentId: {{ $a->id }} })"><x-icon name="pill" class="size-5" />{{ __('clinic.ui.prescription') }}</button>
                                 <button class="btn btn--primary" type="button"
                                     @click="confirmThen(@js(__('clinic.confirm.complete')), () => $wire.complete({{ $a->id }}), { title: @js(__('clinic.ui.confirm_title')), yes: @js(__('clinic.ui.yes')), no: @js(__('clinic.ui.no')) })">{{ __('clinic.ui.complete') }}</button>
                             @endif

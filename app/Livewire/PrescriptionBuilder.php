@@ -81,16 +81,7 @@ class PrescriptionBuilder extends Component
 
     public function save(PrescriptionService $svc): void
     {
-        $this->validate([
-            'items' => ['required', 'array', 'min:1', 'max:15'],
-            'items.*.medicine_id' => ['required', 'integer', 'exists:medicines,id'],
-            'items.*.dose' => ['required', 'string', 'max:60'],
-            'items.*.frequency' => ['required', 'string', 'max:60'],
-            'items.*.duration_days' => ['required', 'integer', 'min:1', 'max:365'],
-            'items.*.instructions' => ['nullable', 'string', 'max:255'],
-            'notes' => ['nullable', 'string', 'max:1000'],
-            'language' => ['required', 'in:ar,en'],
-        ], [], ['items.*.medicine_id' => __('clinic.rx.medicine'), 'items.*.dose' => __('clinic.rx.dose'), 'items.*.frequency' => __('clinic.rx.frequency')]);
+        $this->validate(\App\Http\Requests\IssuePrescriptionRequest::rulesFor(), [], \App\Http\Requests\IssuePrescriptionRequest::attributesFor());
 
         $a = $this->appointment;
         $rx = $svc->issue($a->doctor, $a->patient, $this->items, $a->id, $this->language, $this->notes ?: null, $this->acknowledged);

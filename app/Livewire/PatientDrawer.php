@@ -18,7 +18,7 @@ class PatientDrawer extends Component
     {
         $patient = Patient::query()->findOrFail($id);
         Gate::authorize('view', $patient);
-        app(AuditService::class)->log('patient.viewed', $patient);       // access trail
+        app(AuditService::class)->logView($patient);       // access trail (de-duplicated)
 
         $this->patientId = $id;
         $this->tab = 'overview';
@@ -31,7 +31,11 @@ class PatientDrawer extends Component
 
     public function setTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['overview', 'history', 'appointments', 'invoices'], true) ? $tab : 'overview';
+        $allowed = ['overview', 'appointments', 'invoices'];
+        if ($this->patient && auth()->user()->can('viewClinical', $this->patient)) {
+            $allowed[] = 'history';            // diagnoses / prescriptions / labs: clinical roles only
+        }
+        $this->tab = in_array($tab, $allowed, true) ? $tab : 'overview';
     }
 
     #[Computed]
@@ -44,14 +48,21 @@ class PatientDrawer extends Component
         $p = Patient::query()->findOrFail($this->patientId);
         Gate::authorize('view', $p);
 
-        return $p->load([
-            'vitals' => fn ($q) => $q->latest()->limit(5),
-            'records' => fn ($q) => $q->with('doctor.user')->latest()->limit(10),
-            'prescriptions' => fn ($q) => $q->with(['doctor.user', 'items.medicine'])->latest()->limit(10),
+        $relations = [
             'appointments' => fn ($q) => $q->with('doctor.user')->latest('appointment_date')->limit(10),
             'invoices' => fn ($q) => $q->latest()->limit(10),
-            'labRequests' => fn ($q) => $q->latest()->limit(10),
-        ]);
+            'insuranceCompany',
+        ];
+        if (auth()->user()->can('viewClinical', $p)) {
+            $relations += [
+                'vitals' => fn ($q) => $q->latest()->limit(5),
+                'records' => fn ($q) => $q->with('doctor.user')->latest()->limit(10),
+                'prescriptions' => fn ($q) => $q->with(['doctor.user', 'items.medicine'])->latest()->limit(10),
+                'labRequests' => fn ($q) => $q->latest()->limit(10),
+            ];
+        }
+
+        return $p->load($relations);
     }
 
     public function render()

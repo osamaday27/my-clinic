@@ -1,5 +1,6 @@
 {{-- Toast stack: Livewire $this->dispatch('toast', message: '...', type: 'success|error|info') --}}
-<div class="toasts" x-data="toasts()" @toast.window="push($event.detail)" aria-live="polite">
+<div class="toasts" x-data="toasts()" @toast.window="push($event.detail)" aria-live="polite"
+     @if (session('toast')) x-init="push({ message: @js(session('toast')), type: 'success' })" @endif>
     <template x-for="t in list" :key="t.id">
         <div class="toast" role="status">
             <span x-show="t.type === 'success'" class="text-emerald-600 dark:text-emerald-400">{!! \App\Support\Icons::svg('check-circle') !!}</span>

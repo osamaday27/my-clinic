@@ -18,7 +18,7 @@ class ClaimService
     public function openFor(Invoice $invoice, InsuranceCompany $company, Patient $patient): InsuranceClaim
     {
         $claim = InsuranceClaim::create([
-            'claim_number' => 'TMP-'.Str::uuid(), 'invoice_id' => $invoice->id, 'patient_id' => $patient->id,
+            'claim_number' => 'TMP-'.Str::random(16), 'invoice_id' => $invoice->id, 'patient_id' => $patient->id,
             'insurance_company_id' => $company->id, 'amount_claimed' => $invoice->insurance_covered,
             'status' => C::Draft, 'created_by' => auth()->id(),
         ]);

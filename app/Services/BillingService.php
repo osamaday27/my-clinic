@@ -86,7 +86,7 @@ class BillingService
         $total = max(0, round($subtotal - $discount - $insurance, 2));
 
         $invoice = Invoice::create([
-            'number' => 'TMP-'.Str::uuid(),
+            'number' => 'TMP-'.Str::random(16),
             'patient_id' => $patient->id,
             'appointment_id' => $appointmentId,
             'branch_id' => $branchId,

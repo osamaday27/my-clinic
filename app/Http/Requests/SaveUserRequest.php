@@ -12,6 +12,7 @@ class SaveUserRequest extends AppFormRequest
     {
         $rules = (new static)->rules();
         $rules['email'][] = Rule::unique('users', 'email')->ignore($ignoreId);
+        $rules['branch_id'][0] = "required_unless:$prefix.role,super_admin";      // cross-field rule must use the prefixed name
 
         return collect($rules)->mapWithKeys(fn ($r, $k) => ["$prefix.$k" => $r])->all();
     }
@@ -23,7 +24,7 @@ class SaveUserRequest extends AppFormRequest
             'email' => ['required', 'email:rfc', 'max:150'],
             'phone' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]{6,20}$/'],
             'role' => ['required', Rule::in(array_map(fn (Role $r) => $r->value, Role::assignable()))],
-            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'branch_id' => ['required_unless:role,super_admin', 'nullable', 'integer', 'exists:branches,id'],   // staff are always bound to a branch
         ];
     }
 

@@ -183,7 +183,7 @@ return array_replace_recursive($base, [
     'toast' => ['deleted' => 'Deleted', 'expense_saved' => 'Expense recorded', 'export_queued' => 'Export started — it will appear under Recent exports', 'invoice_created' => 'Invoice :no issued',
         'no_show' => 'Marked as no-show', 'shift_closed' => 'Shift closed (difference: :diff)', 'shift_opened' => 'Shift opened', 'uploaded' => 'File uploaded', 'visit_started' => 'Consultation started',
         'voided' => 'Invoice voided'],
-    'errors' => ['bad_discount' => 'Discount must be between 0 and the subtotal', 'invoice_void' => 'This invoice is void', 'role_forbidden' => 'Only a super admin can do this',
+    'errors' => ['no_branch' => 'No branch is set up yet — add a branch under Settings first', 'bad_discount' => 'Discount must be between 0 and the subtotal', 'invoice_void' => 'This invoice is void', 'role_forbidden' => 'Only a super admin can do this',
         'self_lock' => 'You cannot disable your own account', 'self_role' => 'You cannot change your own role', 'service_missing' => 'One of the services is unavailable',
         'shift_closed' => 'This shift is already closed', 'shift_open' => 'You already have an open shift', 'void_claim' => 'The insurance claim was already submitted — handle it first',
         'void_paid' => 'Money was collected on this invoice — it cannot be voided'],

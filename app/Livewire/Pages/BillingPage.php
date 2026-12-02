@@ -184,7 +184,7 @@ class BillingPage extends Component
     {
         Gate::authorize('create', Invoice::class);
         $d = $this->validate(StoreServiceInvoiceRequest::rulesFor('inv'), [], StoreServiceInvoiceRequest::attributesFor('inv'))['inv'];
-        $invoice = $billing->invoiceServices(Patient::query()->findOrFail($d['patient_id']), $d['lines'], (float) ($d['discount'] ?? 0), CurrentBranch::id(), $d['doctor_id'] ?? null);
+        $invoice = $billing->invoiceServices(Patient::query()->findOrFail($d['patient_id']), $d['lines'], (float) ($d['discount'] ?? 0), CurrentBranch::require(), $d['doctor_id'] ?? null);
         $this->creating = false;
         unset($this->invoices, $this->summary);
         $this->dispatch('toast', message: __('clinic.toast.invoice_created', ['no' => $invoice->number]));

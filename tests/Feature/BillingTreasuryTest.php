@@ -133,4 +133,29 @@ class BillingTreasuryTest extends TestCase
         $this->expectException(ValidationException::class);
         app(TreasuryService::class)->open($u, $b->id, 0);
     }
+
+    /** Regression: staff account without a branch crashed with "Argument #2 ($branchId) must be of type int, null given". */
+    public function test_staff_without_branch_can_open_a_shift_on_the_main_branch(): void
+    {
+        $b = Branch::create(['name_ar' => 'ف', 'name_en' => 'B']);
+        $legacy = \App\Models\User::create(['name' => 'Legacy', 'email' => 'legacy@x.test', 'password' => 'Secret@12345', 'role' => 'reception', 'is_active' => true]);
+
+        Livewire::actingAs($legacy)->test(TreasuryPage::class)->set('openingBalance', '100')->call('open')->assertHasNoErrors();
+        $this->assertSame($b->id, app(TreasuryService::class)->openShiftFor($legacy)->branch_id);
+        $this->actingAs($legacy)->get('/treasury')->assertOk();
+    }
+
+    public function test_friendly_error_when_no_branch_exists_at_all(): void
+    {
+        $u = \App\Models\User::create(['name' => 'X', 'email' => 'x@x.test', 'password' => 'Secret@12345', 'role' => 'accountant', 'is_active' => true]);
+        Livewire::actingAs($u)->test(TreasuryPage::class)->call('open')->assertHasErrors('shift');
+    }
+
+    public function test_new_staff_user_must_have_a_branch(): void
+    {
+        $b = Branch::create(['name_ar' => 'ف', 'name_en' => 'B']);
+        Livewire::actingAs($this->makeStaff('manager', $b))->test(\App\Livewire\Pages\UsersPage::class)->call('create')
+            ->set('form', ['name' => 'N', 'email' => 'n@x.test', 'phone' => '', 'role' => 'reception', 'branch_id' => ''])
+            ->call('save')->assertHasErrors('form.branch_id');
+    }
 }

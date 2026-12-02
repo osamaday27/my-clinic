@@ -61,7 +61,7 @@ class TreasuryPage extends Component
     public function open(TreasuryService $svc): void
     {
         $this->validate(['openingBalance' => ['required', 'numeric', 'min:0', 'max:10000000']], [], ['openingBalance' => __('clinic.ui.opening_balance')]);
-        $svc->open(auth()->user(), CurrentBranch::id(), (float) $this->openingBalance);
+        $svc->open(auth()->user(), CurrentBranch::require(), (float) $this->openingBalance);
         unset($this->shift, $this->summary);
         $this->dispatch('toast', message: __('clinic.toast.shift_opened'));
     }
@@ -80,7 +80,7 @@ class TreasuryPage extends Component
     public function addExpense(TreasuryService $svc): void
     {
         $d = $this->validate(StoreExpenseRequest::rulesFor('expense'), [], StoreExpenseRequest::attributesFor('expense'))['expense'];
-        $svc->addExpense($d, auth()->user(), CurrentBranch::id());
+        $svc->addExpense($d, auth()->user(), CurrentBranch::require());
         $this->expense = ['category' => $d['category'], 'description' => '', 'amount' => '', 'spent_on' => today()->toDateString()];
         unset($this->expenses, $this->summary);
         $this->dispatch('toast', message: __('clinic.toast.expense_saved'));

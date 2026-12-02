@@ -14,10 +14,26 @@ class CurrentBranch
             return null;
         }
         if (! $user->role->isAdmin()) {
-            return $user->branch_id;
+            // Staff are locked to their own branch. Legacy accounts without one fall back to the main branch
+            // (never null -> no TypeError in services that require a branch).
+            return $user->branch_id ?: self::defaultBranch();
         }
 
-        return session('branch_id') ?: $user->branch_id ?: Branch::query()->value('id');
+        return session('branch_id') ?: $user->branch_id ?: self::defaultBranch();
+    }
+
+    /** First active branch (memoised per request). */
+    public static function defaultBranch(): ?int
+    {
+        $id = once(fn () => Branch::query()->where('is_active', true)->orderBy('id')->value('id') ?? Branch::query()->orderBy('id')->value('id'));
+
+        return $id !== null ? (int) $id : null;
+    }
+
+    /** Branch id for write operations: fails with a friendly validation error instead of a TypeError when no branch exists. */
+    public static function require(): int
+    {
+        return self::id() ?? throw \Illuminate\Validation\ValidationException::withMessages(['shift' => __('clinic.errors.no_branch')]);
     }
 }
 

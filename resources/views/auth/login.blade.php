@@ -96,7 +96,7 @@
         <div class="flex flex-1 items-center justify-center py-10">
             <div class="w-full max-w-[400px]">
                 <div class="mb-8">
-                    <h2 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{{ __('clinic.ui.welcome_back') }} 👋</h2>
+                    <h2 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{{ __('clinic.ui.welcome_back') }}</h2>
                     <p class="mt-2 text-slate-500 dark:text-slate-400">{{ __('clinic.ui.login_hint') }}</p>
                 </div>
 

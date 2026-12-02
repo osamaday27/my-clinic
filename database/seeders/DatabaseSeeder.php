@@ -13,6 +13,9 @@ use App\Models\LabRequest;
 use App\Models\MedicalRecord;
 use App\Models\Medicine;
 use App\Models\Patient;
+use App\Models\Service;
+use App\Models\Setting;
+use App\Models\Specialty;
 use App\Models\StockItem;
 use App\Models\User;
 use App\Models\Vital;
@@ -37,6 +40,7 @@ class DatabaseSeeder extends Seeder
             $mk = fn (string $name, string $email, Role $role, ?int $branch = null) => User::create([
                 'name' => $name, 'email' => $email, 'password' => $pwd, 'role' => $role->value, 'branch_id' => $branch, 'is_active' => true,
             ]);
+            $mk('مدير النظام', 'admin@clinic.test', Role::SuperAdmin, $b1->id);
             $mk('مدير المركز', 'manager@clinic.test', Role::Manager, $b1->id);
             $mk('سارة - الاستقبال', 'reception@clinic.test', Role::Reception, $b1->id);
             $mk('ممرض أحمد', 'nurse@clinic.test', Role::Nurse, $b1->id);
@@ -49,12 +53,33 @@ class DatabaseSeeder extends Seeder
                 ['د. طارق فؤاد', 'doctor3@clinic.test', $c3, 'جلدية وليزر', 'Dermatology & Laser', 40],
             ])->map(function ($d) use ($mk, $b1) {
                 $u = $mk($d[0], $d[1], Role::Doctor, $b1->id);
+                $sp = Specialty::create(['name_ar' => $d[3], 'name_en' => $d[4]]);
 
-                return Doctor::create(['user_id' => $u->id, 'clinic_id' => $d[2]->id, 'specialty_ar' => $d[3], 'specialty_en' => $d[4], 'commission_rate' => $d[5]]);
+                return Doctor::create(['user_id' => $u->id, 'clinic_id' => $d[2]->id, 'specialty_ar' => $d[3], 'specialty_en' => $d[4], 'commission_rate' => $d[5],
+                    'specialty_id' => $sp->id, 'consultation_fee' => [350, 300, 400][$d[5] % 3], 'follow_up_fee' => 0, 'follow_up_days' => 14,
+                    'working_hours' => ['start' => '09:00', 'end' => '17:00']]);
             });
+            Specialty::create(['name_ar' => 'أنف وأذن وحنجرة', 'name_en' => 'ENT']);
+            Specialty::create(['name_ar' => 'أسنان', 'name_en' => 'Dentistry']);
+
+            // Medical services catalogue (prices in EGP)
+            foreach ([
+                ['CON-01', 'كشف عام', 'General consultation', 'consultation', 300], ['CON-02', 'كشف استشاري', 'Consultant visit', 'consultation', 500],
+                ['PRO-01', 'غيار على جرح', 'Wound dressing', 'procedure', 120], ['PRO-02', 'حقن عضل', 'IM injection', 'procedure', 50], ['PRO-03', 'رسم قلب ECG', 'ECG', 'procedure', 150],
+                ['SES-01', 'جلسة ليزر', 'Laser session', 'session', 800], ['SES-02', 'جلسة نيبولايزر', 'Nebulizer session', 'session', 80],
+                ['LAB-01', 'صورة دم كاملة CBC', 'CBC', 'lab', 120], ['LAB-02', 'سكر صائم', 'Fasting blood sugar', 'lab', 40], ['LAB-03', 'وظائف كبد', 'Liver function tests', 'lab', 250],
+                ['RAD-01', 'سونار بطن', 'Abdominal ultrasound', 'radiology', 400], ['RAD-02', 'أشعة صدر', 'Chest X-ray', 'radiology', 200],
+            ] as [$code, $ar, $en, $cat, $price]) {
+                Service::create(['code' => $code, 'name_ar' => $ar, 'name_en' => $en, 'category' => $cat, 'price' => $price]);
+            }
+
+            foreach (['center_name' => 'DocDesk Medical Center', 'center_phone' => '040 333 0000', 'center_address' => 'طنطا - شارع البحر', 'currency' => 'EGP',
+                'rx_footer' => 'مع تمنياتنا بالشفاء العاجل', 'invoice_footer' => 'شكراً لثقتكم'] as $k => $v) {
+                Setting::create(['key' => $k, 'value' => $v]);
+            }
 
             $medicines = [
-                ['باراسيتامول', 'Paracetamol', 'paracetamol', 'tablet', '500mg'],
+                ['باراسيتامول', 'Paracetamol', 'paracetamol', 'tablet', '500mg', '1 tab', 'every 8h', 3],
                 ['إيبوبروفين', 'Ibuprofen', 'ibuprofen', 'tablet', '400mg'],
                 ['أموكسيسيلين', 'Amoxicillin', 'amoxicillin (penicillin class)', 'capsule', '500mg'],
                 ['أزيثروميسين', 'Azithromycin', 'azithromycin', 'tablet', '250mg'],
@@ -63,8 +88,10 @@ class DatabaseSeeder extends Seeder
                 ['ميتفورمين', 'Metformin', 'metformin', 'tablet', '850mg'],
                 ['كريم هيدروكورتيزون', 'Hydrocortisone Cream', 'hydrocortisone', 'cream', '1%'],
             ];
-            foreach ($medicines as [$ar, $en, $gen, $form, $str]) {
-                Medicine::create(['name_ar' => $ar, 'name_en' => $en, 'generic_name' => $gen, 'form' => $form, 'strength' => $str]);
+            foreach ($medicines as $m) {
+                [$ar, $en, $gen, $form, $str] = $m;
+                Medicine::create(['name_ar' => $ar, 'name_en' => $en, 'generic_name' => $gen, 'form' => $form, 'strength' => $str,
+                    'default_dose' => $m[5] ?? ($form === 'cream' ? 'thin layer' : '1 '.$form), 'default_frequency' => $m[6] ?? 'twice daily', 'default_days' => $m[7] ?? 5]);
             }
 
             $co1 = InsuranceCompany::create(['name_ar' => 'مصر للتأمين', 'name_en' => 'Misr Insurance', 'coverage_percent' => 80]);

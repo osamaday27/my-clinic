@@ -1,7 +1,7 @@
 <?php
 
 $base = [
-    'app' => 'نظام العيادات والمراكز الطبية',
+    'app' => 'DocDesk',
     'roles' => ['manager' => 'مدير المركز', 'reception' => 'الاستقبال', 'doctor' => 'طبيب', 'nurse' => 'ممرض', 'pharmacist' => 'صيدلي', 'accountant' => 'محاسب', 'patient' => 'مريض'],
     'status' => ['scheduled' => 'مجدول', 'confirmed' => 'مؤكد', 'checked_in' => 'في الانتظار', 'in_progress' => 'جارٍ الكشف', 'completed' => 'مكتمل', 'cancelled' => 'ملغي', 'no_show' => 'لم يحضر'],
     'visit' => ['consultation' => 'كشف', 'follow_up' => 'متابعة', 'lab_procedure' => 'تحاليل / إجراء'],

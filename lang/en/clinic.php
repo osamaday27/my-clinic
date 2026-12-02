@@ -1,7 +1,7 @@
 <?php
 
 $base = [
-    'app' => 'Clinic & Medical Center ERP',
+    'app' => 'DocDesk',
     'roles' => ['manager' => 'Center manager', 'reception' => 'Reception', 'doctor' => 'Doctor', 'nurse' => 'Nurse', 'pharmacist' => 'Pharmacist', 'accountant' => 'Accountant', 'patient' => 'Patient'],
     'status' => ['scheduled' => 'Scheduled', 'confirmed' => 'Confirmed', 'checked_in' => 'Waiting', 'in_progress' => 'In progress', 'completed' => 'Completed', 'cancelled' => 'Cancelled', 'no_show' => 'No-show'],
     'visit' => ['consultation' => 'Consultation', 'follow_up' => 'Follow-up', 'lab_procedure' => 'Lab / Procedure'],

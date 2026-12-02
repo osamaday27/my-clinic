@@ -14,11 +14,16 @@ class PortalDocumentController extends Controller
         $patient = $portal->patientOf(request()->user());
         abort_unless($prescription->patient_id === $patient->id, 404);          // 404, not 403: do not confirm the id exists
 
-        $prescription->load(['patient', 'doctor.user', 'doctor.clinic', 'items.medicine']);
+        $prescription->load(['patient', 'doctor.user', 'doctor.clinic.branch', 'doctor.specialtyRef', 'items.medicine']);
         $audit->log('portal.prescription_viewed', $prescription);
         app()->setLocale($prescription->language);
 
-        return view('prescriptions.print', ['rx' => $prescription]);
+        return view('prescriptions.print', [
+            'rx' => $prescription,
+            'settings' => app(\App\Services\SettingsService::class)->all(),
+            'size' => request('size') === 'a4' ? 'A4' : 'A5',
+            'qr' => \App\Support\Qr::svg(\Illuminate\Support\Facades\URL::signedRoute('verify.rx', $prescription)),
+        ]);
     }
 
     public function lab(LabRequest $lab, PortalService $portal, LabService $labs, AuditService $audit)

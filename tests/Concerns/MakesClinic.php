@@ -21,7 +21,10 @@ trait MakesClinic
 
     protected function makeStaff(string $role, Branch $branch): User
     {
-        return User::create(['name' => $role, 'email' => $role.'.'.uniqid().'@x.test', 'password' => 'Secret@12345', 'role' => $role, 'branch_id' => $branch->id, 'is_active' => true]);
+        $n = User::query()->where('email', 'like', $role.'%@x.test')->count();
+        $email = $n ? $role.($n + 1).'@x.test' : $role.'@x.test';        // first one is predictable, repeats stay unique
+
+        return User::create(['name' => $role, 'email' => $email, 'password' => 'Secret@12345', 'role' => $role, 'branch_id' => $branch->id, 'is_active' => true]);
     }
 
     protected function makePatient(array $o = []): Patient

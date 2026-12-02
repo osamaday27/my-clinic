@@ -18,10 +18,13 @@ use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 /** Module hub: clinics, specialties, doctors (schedule & fees) and the medical services catalogue. */
 class DoctorsPage extends Component
 {
+    use WithPagination;
+
     #[Url]
     public string $tab = 'doctors';
 

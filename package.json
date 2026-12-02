@@ -4,7 +4,9 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "build:css": "tailwindcss -i resources/css/app.css -o public/css/docdesk.css --minify",
+        "watch:css": "tailwindcss -i resources/css/app.css -o public/css/docdesk.css --watch"
     },
     "devDependencies": {
         "@tailwindcss/cli": "^4.3.5",

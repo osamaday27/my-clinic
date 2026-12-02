@@ -53,13 +53,12 @@ class ClaimsPage extends Component
     #[Computed]
     public function summary(): array
     {
-        $rows = $this->scoped()->get(['status', 'amount_claimed', 'amount_approved', 'amount_paid']);
+        // One aggregate query instead of loading every claim into memory.
+        $row = $this->scoped()->selectRaw("SUM(CASE WHEN status = 'submitted' THEN amount_claimed ELSE 0 END) as pending,
+            SUM(CASE WHEN status IN ('approved','partially_approved') THEN COALESCE(amount_approved,0) - amount_paid ELSE 0 END) as receivable,
+            SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected")->first();
 
-        return [
-            'pending' => (float) $rows->where('status', C::Submitted)->sum('amount_claimed'),
-            'receivable' => (float) $rows->whereIn('status', [C::Approved, C::PartiallyApproved])->sum(fn ($r) => $r->amount_approved - $r->amount_paid),
-            'rejected' => $rows->where('status', C::Rejected)->count(),
-        ];
+        return ['pending' => (float) $row->pending, 'receivable' => (float) $row->receivable, 'rejected' => (int) $row->rejected];
     }
 
     #[Computed]
@@ -116,7 +115,7 @@ class ClaimsPage extends Component
 
     public function editCompany(?int $id = null): void
     {
-        abort_unless(auth()->user()->role === Role::Manager, 403);
+        Gate::authorize('catalog.manage');
         $this->companyId = $id;
         $co = $id ? InsuranceCompany::findOrFail($id) : null;
         $this->c_name_ar = (string) $co?->name_ar;
@@ -126,26 +125,28 @@ class ClaimsPage extends Component
 
     public function saveCompany(): void
     {
-        abort_unless(auth()->user()->role === Role::Manager, 403);
+        Gate::authorize('catalog.manage');
         $d = $this->validate(['c_name_ar' => ['required', 'string', 'max:120'], 'c_name_en' => ['required', 'string', 'max:120'], 'c_percent' => ['required', 'numeric', 'between:0,100']],
             [], ['c_name_ar' => __('clinic.ui.name_ar'), 'c_name_en' => __('clinic.ui.name_en'), 'c_percent' => __('clinic.ui.coverage')]);
         InsuranceCompany::updateOrCreate(['id' => $this->companyId], ['name_ar' => $d['c_name_ar'], 'name_en' => $d['c_name_en'], 'coverage_percent' => $d['c_percent']]);
         $this->reset('companyId', 'c_name_ar', 'c_name_en');
         unset($this->companies);
+        app(\App\Services\CatalogService::class)->flush();
         $this->dispatch('toast', message: __('clinic.toast.company_saved'));
     }
 
     public function toggleCompany(int $id): void
     {
-        abort_unless(auth()->user()->role === Role::Manager, 403);
+        Gate::authorize('catalog.manage');
         $co = InsuranceCompany::findOrFail($id);
         $co->update(['is_active' => ! $co->is_active]);
+        app(\App\Services\CatalogService::class)->flush();
         unset($this->companies);
     }
 
     public function render()
     {
-        return view('pages.claims');
+        return view('pages.claims')->title(__('clinic.nav.insurance'));
     }
 }
 

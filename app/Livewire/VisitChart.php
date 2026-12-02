@@ -17,7 +17,7 @@ class VisitChart extends Component
     public ?int $appointmentId = null;
     public string $tab = 'vitals';
 
-    public array $v = ['bp_systolic' => '', 'bp_diastolic' => '', 'heart_rate' => '', 'temperature' => '', 'spo2' => '', 'weight' => ''];
+    public array $v = ['bp_systolic' => '', 'bp_diastolic' => '', 'heart_rate' => '', 'temperature' => '', 'spo2' => '', 'weight' => '', 'height' => '', 'blood_sugar' => ''];
     public string $diagnosis = '';
     public string $icd_code = '';
     public string $notes = '';
@@ -78,17 +78,7 @@ class VisitChart extends Component
     public function saveVitals(ClinicalService $svc): void
     {
         $a = $this->appointment;
-        $this->validate([
-            'v.bp_systolic' => ['nullable', 'integer', 'between:50,260'],
-            'v.bp_diastolic' => ['nullable', 'integer', 'between:30,160'],
-            'v.heart_rate' => ['nullable', 'integer', 'between:20,250'],
-            'v.temperature' => ['nullable', 'numeric', 'between:30,45'],
-            'v.spo2' => ['nullable', 'integer', 'between:50,100'],
-            'v.weight' => ['nullable', 'numeric', 'between:1,400'],
-        ], [], [
-            'v.bp_systolic' => __('clinic.ui.systolic'), 'v.bp_diastolic' => __('clinic.ui.diastolic'), 'v.heart_rate' => __('clinic.ui.bpm'),
-            'v.temperature' => __('clinic.ui.temp_c'), 'v.spo2' => 'SpO₂', 'v.weight' => __('clinic.ui.weight_kg'),
-        ]);
+        $this->validate(\App\Http\Requests\RecordVitalsRequest::rulesFor('v'), [], \App\Http\Requests\RecordVitalsRequest::attributesFor('v'));
 
         $svc->recordVitals($a, $this->v, auth()->user());
         $this->reset('v');
@@ -100,11 +90,8 @@ class VisitChart extends Component
     {
         $a = $this->appointment;
         Gate::authorize('treat', $a);
-        $this->validate([
-            'diagnosis' => ['required', 'string', 'max:1000'],
-            'icd_code' => ['nullable', 'string', 'max:12', 'regex:/^[A-Z][0-9]{2}(\.[0-9A-Z]{1,4})?$/'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ], [], ['diagnosis' => __('clinic.ui.diagnosis'), 'icd_code' => __('clinic.ui.icd'), 'notes' => __('clinic.ui.clin_notes')]);
+        $rules = \App\Http\Requests\ConsultationNoteRequest::rulesFor();
+        $this->validate(['diagnosis' => $rules['diagnosis'], 'icd_code' => $rules['icd_code'], 'notes' => $rules['notes']], [], \App\Http\Requests\ConsultationNoteRequest::attributesFor());
 
         $svc->diagnose($a, ['diagnosis' => $this->diagnosis, 'icd_code' => $this->icd_code, 'notes' => $this->notes]);
         $this->reset('diagnosis', 'icd_code', 'notes');

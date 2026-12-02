@@ -24,6 +24,7 @@ class PatientForm extends Component
     public string $chronic_conditions = '';
     public string $insurance_company_id = '';
     public string $insurance_number = '';
+    public string $blood_type = '';
 
     #[On('open-patient-form')]
     public function show(?int $id = null): void
@@ -38,6 +39,7 @@ class PatientForm extends Component
                 'national_id' => (string) $p->national_id, 'birth_date' => (string) $p->birth_date?->toDateString(), 'gender' => (string) $p->gender,
                 'allergies' => (string) $p->allergies, 'chronic_conditions' => (string) $p->chronic_conditions,
                 'insurance_company_id' => (string) $p->insurance_company_id, 'insurance_number' => (string) $p->insurance_number,
+                'blood_type' => (string) $p->blood_type,
             ]);
         } else {
             Gate::authorize('create', Patient::class);
@@ -53,7 +55,7 @@ class PatientForm extends Component
     #[Computed]
     public function companies()
     {
-        return InsuranceCompany::query()->where('is_active', true)->orderBy('name_en')->get();
+        return app(\App\Services\CatalogService::class)->insurers();
     }
 
     #[Computed]
@@ -64,22 +66,7 @@ class PatientForm extends Component
 
     public function save(PatientService $svc): void
     {
-        $data = $this->validate([
-            'name_ar' => ['required', 'string', 'max:120'],
-            'name_en' => ['nullable', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'regex:/^[0-9+\-\s]{7,20}$/'],
-            'national_id' => ['nullable', 'string', 'regex:/^[0-9]{8,20}$/'],
-            'birth_date' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
-            'gender' => ['nullable', 'in:male,female'],
-            'allergies' => ['nullable', 'string', 'max:1000'],
-            'chronic_conditions' => ['nullable', 'string', 'max:1000'],
-            'insurance_company_id' => ['nullable', 'integer', 'exists:insurance_companies,id'],
-            'insurance_number' => ['nullable', 'string', 'max:60'],
-        ], [], [
-            'name_ar' => __('clinic.ui.name_ar'), 'name_en' => __('clinic.ui.name_en'), 'phone' => __('clinic.ui.phone'), 'national_id' => __('clinic.ui.national_id'),
-            'birth_date' => __('clinic.ui.birth_date'), 'gender' => __('clinic.ui.gender'), 'allergies' => __('clinic.ui.allergy'),
-            'chronic_conditions' => __('clinic.ui.chronic'), 'insurance_company_id' => __('clinic.ui.insurance'), 'insurance_number' => __('clinic.ui.ins_number'),
-        ]);
+        $data = $this->validate(\App\Http\Requests\SavePatientRequest::rulesFor(), [], \App\Http\Requests\SavePatientRequest::attributesFor());
 
         if ($this->patientId) {
             $p = Patient::query()->findOrFail($this->patientId);

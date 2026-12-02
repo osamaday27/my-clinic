@@ -2,11 +2,15 @@
 
 use App\Enums\Role;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DocumentVerificationController;
+use App\Http\Controllers\InvoicePrintController;
 use App\Http\Controllers\LabAttachmentController;
-use App\Http\Controllers\PreferenceController;
-use App\Http\Controllers\TwoFactorChallengeController;
-use App\Http\Controllers\PrescriptionPrintController;
+use App\Http\Controllers\PatientAttachmentController;
 use App\Http\Controllers\PortalDocumentController;
+use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\PrescriptionPrintController;
+use App\Http\Controllers\ReportExportController;
+use App\Http\Controllers\TwoFactorChallengeController;
 use App\Livewire\Pages;
 use App\Livewire\Portal;
 use Illuminate\Support\Facades\Route;
@@ -34,25 +38,54 @@ Route::middleware(['auth', 'role:patient', 'pwchange'])->prefix('portal')->group
 
 Route::middleware(['auth', 'role:'.implode(',', Role::staff()), 'twofactor'])->group(function () {
     Route::post('/branch', [PreferenceController::class, 'branch'])->name('branch');
-
     Route::get('/security', Pages\SecurityPage::class)->name('security');
-    Route::get('/', Pages\DashboardPage::class)->name('dashboard');
-    Route::get('/appointments', Pages\AppointmentsPage::class)->name('appointments');
+
+    // 1. Dashboard  2. Appointments & live queue
+    Route::get('/', Pages\DashboardPage::class)->middleware('can:dashboard.view')->name('dashboard');
+    Route::get('/appointments', Pages\AppointmentsPage::class)->middleware('can:appointments.view')->name('appointments');
+
+    // 3. Patients & EMR
+    Route::middleware('can:patients.view')->group(function () {
+        Route::get('/patients', Pages\PatientsPage::class)->name('patients');
+        Route::get('/patients/{patient}', Pages\PatientProfilePage::class)->name('patients.show');
+        Route::get('/patients/{patient}/attachments/{attachment}', PatientAttachmentController::class)->name('patients.attachment');
+    });
+
+    // 4. Consultation, e-prescription, lab & radiology
+    Route::get('/consultation/{appointment?}', Pages\ConsultationPage::class)->middleware('can:consultation.access')->name('consultation');
+    Route::get('/lab', Pages\LabPage::class)->middleware('can:lab.view')->name('lab');
     Route::get('/labs/{lab}/attachment', LabAttachmentController::class)->name('labs.attachment');
     Route::get('/prescriptions/{prescription}/print', PrescriptionPrintController::class)->name('prescriptions.print');
 
-    Route::middleware('role:manager,reception,doctor,nurse')->get('/patients', Pages\PatientsPage::class)->name('patients');
-    Route::middleware('role:manager,reception')->get('/doctors', Pages\DoctorsPage::class)->name('doctors');
-    Route::middleware('role:manager,reception,accountant')->get('/billing', Pages\BillingPage::class)->name('billing');
-    Route::middleware('role:manager,reception,accountant')->get('/insurance', Pages\ClaimsPage::class)->name('insurance');
-    Route::middleware('role:manager,pharmacist,nurse')->get('/inventory', Pages\InventoryPage::class)->name('inventory');
-    Route::middleware('role:manager,doctor,nurse')->get('/lab', Pages\LabPage::class)->name('lab');
-    Route::middleware('role:manager')->get('/settings', Pages\SettingsPage::class)->name('settings');
+    // 5. Clinics, doctors, services, pharmacy stock
+    Route::get('/doctors', Pages\DoctorsPage::class)->middleware('can:catalog.view')->name('doctors');
+    Route::get('/inventory', Pages\InventoryPage::class)->middleware('can:inventory.view')->name('inventory');
+
+    // 6. Billing, insurance & treasury
+    Route::get('/billing', Pages\BillingPage::class)->middleware('can:billing.view')->name('billing');
+    Route::get('/invoices/{invoice}/print', InvoicePrintController::class)->middleware('can:billing.view')->name('invoices.print');
+    Route::get('/insurance', Pages\ClaimsPage::class)->middleware('can:insurance.view')->name('insurance');
+    Route::get('/treasury', Pages\TreasuryPage::class)->middleware('can:treasury.manage')->name('treasury');
+
+    // 7. Reports
+    Route::middleware('can:reports.view')->group(function () {
+        Route::get('/reports', Pages\ReportsPage::class)->name('reports');
+        Route::get('/reports/exports/{file}', ReportExportController::class)->where('file', '[A-Za-z0-9_\-]+\.csv')->name('reports.download');
+    });
+
+    // 8. Users, roles, audit & settings
+    Route::get('/users', Pages\UsersPage::class)->middleware('can:users.manage')->name('users');
+    Route::get('/settings', Pages\SettingsPage::class)->middleware('can:settings.manage')->name('settings');
 });
+
+// Public QR verification of printed documents (signed URL; shows no PHI beyond initials).
+Route::get('/verify/rx/{prescription}', [DocumentVerificationController::class, 'prescription'])->middleware(['signed', 'throttle:30,1'])->name('verify.rx');
+Route::get('/verify/invoice/{invoice}', [DocumentVerificationController::class, 'invoice'])->middleware(['signed', 'throttle:30,1'])->name('verify.invoice');
 
 /*
 SYSTEM DESIGN:
-Route map with layered middleware: guest/auth -> coarse RBAC (role:) -> Livewire component authorize() -> Policy. Login throttled to 5 attempts/min.
+Route map ordered like the clinical workflow. Layered security: guest/auth -> staff role gate -> ability gate (can:, config/permissions.php)
+-> Livewire component re-authorisation -> Policy (object level, IDOR). Login throttled to 5 attempts/min.
 
 DATA STRUCTURE:
 Route table (trie/hash lookup by Laravel router).

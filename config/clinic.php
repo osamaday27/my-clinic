@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'name' => env('CLINIC_NAME', 'Clinic & Medical Center ERP'),
+    'name' => env('CLINIC_NAME', 'DocDesk'),
     'default_slot_minutes' => 20,
     'working_hours' => ['start' => '09:00', 'end' => '17:00'],
     'reminder_minutes_before' => 120,
@@ -10,7 +10,7 @@ return [
     'insurance_coverage_percent' => 50,
     'two_factor' => [
         'required_roles' => array_values(array_filter(array_map('trim', explode(',', env('CLINIC_2FA_REQUIRED_ROLES', ''))))),
-        'issuer' => 'Clinic ERP',
+        'issuer' => 'DocDesk',
         'challenge_ttl' => 300,
     ],
     'portal' => ['max_active' => 3, 'max_per_day' => 5, 'cancel_before_hours' => 2],
